@@ -5,7 +5,7 @@ const GAMES = [
   {
     id: "fx",
     head: "HAND FX STUDIO.",
-    desc: "Efek hati kawaii, hujan petir, laser disko, api aura, dan konfeti lewat gestur tangan.",
+    desc: "Rasengan, Chidori, Kage Bunshin, Kamehameha, Portal, Love, hujan petir, laser disko, aura, dan konfeti.",
     cta: "Buka Hand FX",
     href: "./hand-fx/",
     hint: "Klik layar monitor untuk ledakan Love dan petir.",
@@ -57,6 +57,22 @@ const GAMES = [
     cta: "Buka Air Synth",
     href: "./air-theremin/",
     hint: "Geser kursor di monitor untuk mengubah nada dan gelombang suara.",
+  },
+  {
+    id: "jutsu",
+    head: "NARUTO JUTSU DOJO.",
+    desc: "Lepaskan Rasengan, Chidori, Kage Bunshin, Bola Api Katon, Rasenshuriken, Tsukuyomi, Susanoo, dan Shinra Tensei.",
+    cta: "Buka Jutsu Dojo",
+    href: "./ninja-jutsu/",
+    hint: "Klik atau geser kursor untuk memusatkan cakra Rasengan di monitor.",
+  },
+  {
+    id: "face",
+    head: "ANIME EYE & MASK.",
+    desc: "Sharingan evolusi kedip, Gojo Six Eyes, Laser Mata, Napas Api, Topeng Kitsune, Scouter 9000+, dan Sage Naruto.",
+    cta: "Buka Anime Face",
+    href: "./anime-face/",
+    hint: "Klik layar monitor untuk mengganti evolusi Tomoe, Mangekyo, dan Rinnegan.",
   },
 ];
 

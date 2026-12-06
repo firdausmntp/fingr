@@ -110,3 +110,49 @@ export function renderAttractSynth(ctx, w, h, nowMs, pointer) {
   ctx.fill();
   ctx.restore();
 }
+
+export function renderAttractJutsu(ctx, w, h, nowMs, pointer) {
+  const t = nowMs * 0.001;
+  const cx = pointer.x * w;
+  const cy = pointer.y * h;
+  const r = Math.min(w, h) * 0.17;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, r * 2.2);
+  g.addColorStop(0, "rgba(255,255,255,0.95)"); g.addColorStop(0.35, "rgba(56,189,248,0.85)"); g.addColorStop(1, "rgba(14,165,233,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 2.2, 0, Math.PI * 2); ctx.fill();
+  for (let i = 0; i < 10; i += 1) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * (9 + (i % 3) * 3) * (i % 2 === 0 ? 1 : -1) + i * 0.6);
+    ctx.beginPath(); ctx.ellipse(0, 0, r * (0.5 + (i % 4) * 0.14), r * (0.2 + (i % 3) * 0.1), 0, 0, Math.PI * 1.4);
+    ctx.strokeStyle = i % 2 === 0 ? "#ffffff" : "#38bdf8"; ctx.lineWidth = 2.6; ctx.stroke(); ctx.restore();
+  }
+  ctx.restore();
+}
+
+export function renderAttractFace(ctx, w, h, nowMs, stageIdx) {
+  const t = nowMs * 0.001;
+  const r = Math.min(w, h) * 0.22;
+  const stage = stageIdx % 3;
+  for (const cx of [w * 0.34, w * 0.66]) {
+    const cy = h * 0.5;
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.fillStyle = stage === 2 ? "#a855f7" : "#dc2626";
+    ctx.strokeStyle = "#09090b"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (stage === 2) {
+      ctx.strokeStyle = "#18181b"; ctx.lineWidth = 2.5;
+      for (const f of [0.35, 0.58, 0.78]) { ctx.beginPath(); ctx.arc(0, 0, r * f, 0, Math.PI * 2); ctx.stroke(); }
+    } else {
+      ctx.rotate(t * 2.1); ctx.fillStyle = "#09090b";
+      for (let i = 0; i < 3; i += 1) {
+        ctx.rotate((Math.PI * 2) / 3);
+        ctx.beginPath();
+        if (stage === 0) ctx.arc(r * 0.6, 0, r * 0.15, 0, Math.PI * 2);
+        else { ctx.moveTo(0, 0); ctx.quadraticCurveTo(r * 0.6, -r * 0.4, r * 0.9, 0); ctx.quadraticCurveTo(r * 0.45, r * 0.2, 0, 0); }
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = "#09090b"; ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+}

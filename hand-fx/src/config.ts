@@ -16,7 +16,18 @@ export const MIN_HAND_DETECTION_CONFIDENCE = 0.36; // uncalibrated
 export const MIN_HAND_PRESENCE_CONFIDENCE = 0.36; // uncalibrated
 export const MIN_TRACKING_CONFIDENCE = 0.36; // uncalibrated
 
-export type FxMode = "auto" | "hearts" | "rain" | "disco" | "aura" | "confetti";
+export type FxMode =
+  | "auto"
+  | "rasengan"
+  | "chidori"
+  | "bunshin"
+  | "kamehameha"
+  | "portal"
+  | "hearts"
+  | "rain"
+  | "disco"
+  | "aura"
+  | "confetti";
 
 export const FX_TIMING = {
   holdTimeMs: 450, // uncalibrated

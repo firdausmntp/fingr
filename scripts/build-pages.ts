@@ -22,6 +22,8 @@ const EXPERIMENTS = [
   "hand-ninja",
   "sibi-alphabet",
   "air-theremin",
+  "ninja-jutsu",
+  "anime-face",
 ] as const;
 
 function assertMaxLineCount(dir: string, maxLines: number): void {

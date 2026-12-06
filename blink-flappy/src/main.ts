@@ -232,6 +232,8 @@ const stageRecorder = bindStageRecorder({
   layers: [canvasEl],
   isCameraActive: () => cameraRunning,
   pipVideo: () => cameraRunning && togglePipEl.checked,
+  videoOpacity: undefined,
+  stageFit: "contain",
   unlockAudio: () => sound.unlock(),
   getAudioStream: () => sound.getRecordStream(),
   onStatus: (msg, isErr) => {

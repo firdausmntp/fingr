@@ -1,4 +1,4 @@
-import { renderAttractSibi, renderAttractSynth } from "./attractExtra.js";
+import { renderAttractFace, renderAttractJutsu, renderAttractSibi, renderAttractSynth } from "./attractExtra.js";
 import { renderAttractNinja } from "./attractNinja.js";
 import { renderAttractFlappy, renderAttractFx, renderAttractMandala } from "./attractScenes.js";
 
@@ -30,6 +30,7 @@ export function createAttractPlayer(canvas, coordsEl, onPlayTone) {
   let colorIdx = 0;
   const ninja = { orbs: [], halves: [], blade: [], spawnT: 0.2, score: 0, manualUntil: 0 };
   const sibi = { idx: 0, lastSwitchMs: performance.now() };
+  let faceStage = 0;
 
   function triggerFxBurst(nx, ny) {
     fx.toggle = (fx.toggle + 1) % 2;
@@ -105,6 +106,11 @@ export function createAttractPlayer(canvas, coordsEl, onPlayTone) {
       onPlayTone("chime", 780);
     } else if (mode === "synth") {
       onPlayTone("chime", 260 + nx * 520);
+    } else if (mode === "jutsu") {
+      onPlayTone("chime", 680);
+    } else if (mode === "face") {
+      faceStage = (faceStage + 1) % 3;
+      onPlayTone("chime", 820);
     }
   });
 
@@ -202,6 +208,10 @@ export function createAttractPlayer(canvas, coordsEl, onPlayTone) {
       renderAttractSibi(ctx, w, h, nowMs, sibi);
     } else if (mode === "synth") {
       renderAttractSynth(ctx, w, h, nowMs, pointer);
+    } else if (mode === "jutsu") {
+      renderAttractJutsu(ctx, w, h, nowMs, pointer);
+    } else if (mode === "face") {
+      renderAttractFace(ctx, w, h, nowMs, faceStage);
     } else renderAttractMandala(ctx, w, h, dt, trail);
 
     rafId = window.requestAnimationFrame(loop);

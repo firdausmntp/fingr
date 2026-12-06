@@ -3,7 +3,7 @@ import pkg from "../../package.json";
 import { DrumBeatLooper, wrapLoopOffset } from "../audio/beatLooper";
 import { DRUM_PADS, MEDIAPIPE_VERSION, STRIKE_PHYSICS } from "../config";
 import { computeAverageLuma, resolveLightingProfile } from "../lighting";
-import { computeEvenDimensions, pickRecorderMime } from "../recorder";
+import { computeEvenDimensions, computeRecordingDimensions, pickRecorderMime } from "../recorder";
 import {
   computePadPixelRects,
   createStickState,
@@ -171,10 +171,12 @@ describe("low-light camera enhancer math", () => {
 });
 
 describe("recorder helpers & DrumBeatLooper", () => {
-  it("computes bounded even video dimensions for encoder compatibility", () => {
+  it("computes bounded even and full-screen 1080p recording dimensions", () => {
     expect(computeEvenDimensions(1921, 1081, 1280)).toEqual({ width: 1280, height: 720 });
     expect(computeEvenDimensions(401, 299, 1280)).toEqual({ width: 400, height: 298 });
     expect(computeEvenDimensions(0, -10, 1280)).toEqual({ width: 1280, height: 720 });
+    expect(computeRecordingDimensions(1280, 720)).toEqual({ width: 1920, height: 1080 });
+    expect(computeRecordingDimensions(390, 844)).toEqual({ width: 1080, height: 1920 });
   });
 
   it("prefers explicit AAC mp4 and opus webm before bare silent-risk video/mp4", () => {

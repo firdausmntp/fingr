@@ -19,7 +19,7 @@
 ## A. Hand & Finger Interaction (`HandLandmarker` / `GestureRecognizer`)
 
 - [x] **`hand-fx/`** - `HandLandmarker` + `ImageSegmenter` · **Menengah**
-  Efek kamera viral ala TikTok dengan pilihan mode (`Auto Gestur`, `Love`, `Hujan + Petir`, `Disko + Laser`) + `Power 2×` + `SFX` + `Simpan PNG`: gestur Love 1/2 tangan memunculkan partikel hati kawaii, Jempol ke bawah memicu hujan + petir flash, dan gestur Metal mengaktifkan klub disko dengan laser berada **di belakang** siluet badan hasil segmentasi.
+  Efek kamera viral ala TikTok dengan 10 mode (`Rasengan`, `Chidori`, `Kage Bunshin`, `Kamehameha`, `Portal`, `Love`, `Hujan + Petir`, `Disko + Laser`, `Api Aura`, `Konfeti`) + `Power 2x` + `SFX` + Rekam Video Full-Screen 1080p: siluet pemain berada di depan laser/klon bayangan dengan rekaman & tangkapan PNG langsung.
 - [ ] **`hand-cursor/`** - `HandLandmarker` · **Mudah**
   Kursor udara presisi di layar memakai ujung jari telunjuk (landmark `#8`), dinormalisasi terhadap lebar/tinggi telapak (`#0` -> `#9`), diredam dengan One-Euro Filter pada `src/math/`, dan aksi klik/drag dipicu oleh *pinch hysteresis* antara ibu jari (`#4`) dan telunjuk (`#8`).
 - [x] **`pinch-canvas/`** - `HandLandmarker` · **Mudah**
@@ -34,6 +34,8 @@
   Arena tebasan target neon dua tangan: kecepatan ujung jari telunjuk (`#8`) yang melampaui ambang piksel per detik membelah bola neon terbang menjadi dua bagian dengan bonus kombo dan mode Arcade, Zen, serta Frenzy.
 - [x] **`sibi-alphabet/`** - `HandLandmarker` · **Menengah**
   Permainan edukasi Bahasa Isyarat Indonesia (SIBI): mengenali 16 bentuk abjad & salam satu tangan lewat kecocokan sudut tulang jari real-time dengan diagram visual 5 jari, mode Belajar Abjad, Eja Kata SIBI, dan Kuis 60 detik.
+- [x] **`ninja-jutsu/`** - `HandLandmarker` + `ImageSegmenter` · **Menengah**
+  Dojo Shinobi Naruto: mengaktifkan 8 jutsu ikonik (`Rasengan`, `Chidori`, `Kage Bunshin`, `Katon Bola Api`, `Rasenshuriken`, `Tsukuyomi`, `Susanoo`, `Shinra Tensei`), kombo 3 segel tangan di mode Ujian Segel, serta BGM Taiko/Shamisen.
 
 ---
 
@@ -47,6 +49,8 @@
   Efek ilusi kedalaman *"window-coupled 3D perspective"* (*off-axis projection* di WebGL2): posisi titik tengah kedua mata menggeser frustum proyeksi kamera secara real-time sehingga adegan 3D tampak masuk ke dalam monitor.
 - [x] **`blink-flappy/`** - `FaceLandmarker` (`outputFaceBlendshapes: true`) · **Mudah**
   Mini-game arkade satu layar: karakter melompat saat kedipan mata (`eyeBlinkLeft` / `eyeBlinkRight`) atau bukaan mulut (`jawOpen`) melewati ambang hysteresis, sementara kontrol tambahan memanfaatkan kemiringan kepala (*head roll*).
+- [x] **`anime-face/`** - `FaceLandmarker` (`outputFaceBlendshapes: true`) · **Menengah**
+  Efek mata & topeng anime: `Sharingan` 3-Tomoe/Mangekyo/Rinnegan yang berevolusi saat berkedip, `Gojo Six Eyes`, `Laser Mata`, `Napas Api Katon`, `Topeng Kitsune`, `Scouter 9000+`, dan `Sage Mode Naruto`.
 
 ---
 

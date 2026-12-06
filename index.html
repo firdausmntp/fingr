@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="fingr adalah studio tujuh game gerak kamera dan papan ketik di peramban karya Firdaus Satrio Utomo."
+      content="fingr adalah studio sembilan game gerak kamera dan papan ketik di peramban karya Firdaus Satrio Utomo."
     />
     <title>fingr Studio oleh Firdaus Satrio Utomo</title>
     <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
@@ -25,42 +25,20 @@
 
         <div class="nav-utilities">
           <button id="sound-toggle" type="button" class="btn btn--nav" aria-pressed="false">
-            <svg class="icon icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <line x1="22" y1="9" x2="16" y2="15" />
-              <line x1="16" y1="9" x2="22" y2="15" />
-            </svg>
-            <svg class="icon icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            </svg>
+            <svg class="icon icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="22" y1="9" x2="16" y2="15" /><line x1="16" y1="9" x2="22" y2="15" /></svg>
+            <svg class="icon icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>
             <span>Suara mati</span>
           </button>
-
-          <button
-            id="nav-toggle"
-            type="button"
-            class="btn btn--nav nav-toggle"
-            aria-expanded="false"
-            aria-controls="nav-menu"
-            aria-label="Buka menu navigasi"
-          >
-            <svg class="icon icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="4" y1="7" x2="20" y2="7" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <line x1="4" y1="17" x2="20" y2="17" />
-            </svg>
-            <svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+          <button id="nav-toggle" type="button" class="btn btn--nav nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Buka menu navigasi">
+            <svg class="icon icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg>
+            <svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
             <span>Menu</span>
           </button>
         </div>
 
         <nav id="nav-menu" class="nav-links" aria-label="Navigasi studio">
           <a class="nav-link" href="#tentang">Apa itu fingr</a>
-          <a class="nav-link" href="#mesin">Tujuh mesin</a>
+          <a class="nav-link" href="#mesin">Sembilan mesin</a>
           <a class="nav-link" href="#duel">Input ganda</a>
           <a class="nav-link" href="#tanya">Tanya jawab</a>
         </nav>
@@ -74,9 +52,9 @@
       <section class="hero-stage">
         <div class="container hero-grid">
           <div id="stage-copy" class="hero-copy">
-            <h1 id="stage-title">TUJUH GAME GERAK.</h1>
+            <h1 id="stage-title">SEMBILAN GAME GERAK.</h1>
             <p id="stage-desc" class="lead">
-              Efek gestur, drum, flappy, kanvas, pedang jari, isyarat SIBI, dan synthesizer.
+              Rasengan, Sharingan, drum, flappy, kanvas, pedang jari, SIBI, dan synth.
             </p>
             <div class="hero-actions">
               <a id="stage-cta" class="btn" href="./hand-fx/">Buka Hand FX</a>
@@ -85,7 +63,7 @@
           </div>
 
           <div class="screen-well crt" data-kind="product">
-            <canvas id="studio-preview" class="oled-screen" aria-label="Layar simulasi tujuh game interaktif"></canvas>
+            <canvas id="studio-preview" class="oled-screen" aria-label="Layar simulasi sembilan game interaktif"></canvas>
             <div class="screen-bar">
               <span id="screen-hint">Klik layar monitor untuk ledakan Love dan petir.</span>
               <div class="screen-controls">
@@ -149,66 +127,49 @@
 
           <div id="cartridge-dock" class="cartridge-rail" role="list">
             <div class="cart-slot active" data-cabinet="0" data-reveal style="--i: 0" role="listitem" tabindex="0">
-              <span class="figure">01</span>
-              <h3>Hand FX Studio</h3>
-              <p class="cart-desc">Hati kawaii, hujan petir, disko laser, api aura, dan konfeti.</p>
-              <div class="cart-action">
-                <a class="cart-go" href="./hand-fx/">Buka Hand FX</a>
-              </div>
+              <span class="figure">01</span><h3>Hand FX Studio</h3>
+              <p class="cart-desc">Rasengan, Chidori, Kage Bunshin, Kamehameha, Portal, Love, petir, dan disko laser.</p>
+              <div class="cart-action"><a class="cart-go" href="./hand-fx/">Buka Hand FX</a></div>
             </div>
-
             <div class="cart-slot" data-cabinet="1" data-reveal style="--i: 1" role="listitem" tabindex="0">
-              <span class="figure">02</span>
-              <h3>Finger Drum Pad</h3>
+              <span class="figure">02</span><h3>Finger Drum Pad</h3>
               <p class="cart-desc">Enam pad perkusi udara dengan metronom dan penguat cahaya.</p>
-              <div class="cart-action">
-                <a class="cart-go" href="./finger-drum-pad/">Buka Drum Pad</a>
-              </div>
+              <div class="cart-action"><a class="cart-go" href="./finger-drum-pad/">Buka Drum Pad</a></div>
             </div>
-
             <div class="cart-slot" data-cabinet="2" data-reveal style="--i: 2" role="listitem" tabindex="0">
-              <span class="figure">03</span>
-              <h3>Blink Flappy</h3>
+              <span class="figure">03</span><h3>Blink Flappy</h3>
               <p class="cart-desc">Terbang melewati pipa lewat kedipan mata, mulut, atau alis.</p>
-              <div class="cart-action">
-                <a class="cart-go" href="./blink-flappy/">Buka Flappy</a>
-              </div>
+              <div class="cart-action"><a class="cart-go" href="./blink-flappy/">Buka Flappy</a></div>
             </div>
-
             <div class="cart-slot" data-cabinet="3" data-reveal style="--i: 3" role="listitem" tabindex="0">
-              <span class="figure">04</span>
-              <h3>Pinch Canvas</h3>
+              <span class="figure">04</span><h3>Pinch Canvas</h3>
               <p class="cart-desc">Lukis neon, pelangi, dan bintang lewat simetri 12 arah.</p>
-              <div class="cart-action">
-                <a class="cart-go" href="./pinch-canvas/">Buka Canvas</a>
-              </div>
+              <div class="cart-action"><a class="cart-go" href="./pinch-canvas/">Buka Canvas</a></div>
             </div>
-
             <div class="cart-slot" data-cabinet="4" data-reveal style="--i: 4" role="listitem" tabindex="0">
-              <span class="figure">05</span>
-              <h3>Hand Blade</h3>
+              <span class="figure">05</span><h3>Hand Blade</h3>
               <p class="cart-desc">Tebas target neon terbang dengan kecepatan telunjuk jari.</p>
-              <div class="cart-action">
-                <a class="cart-go" href="./hand-ninja/">Buka Hand Blade</a>
-              </div>
+              <div class="cart-action"><a class="cart-go" href="./hand-ninja/">Buka Hand Blade</a></div>
             </div>
-
             <div class="cart-slot" data-cabinet="5" data-reveal style="--i: 5" role="listitem" tabindex="0">
-              <span class="figure">06</span>
-              <h3>Isyarat SIBI</h3>
+              <span class="figure">06</span><h3>Isyarat SIBI</h3>
               <p class="cart-desc">Belajar abjad SIBI, eja kata, dan kuis bahasa isyarat.</p>
-              <div class="cart-action">
-                <a class="cart-go" href="./sibi-alphabet/">Buka SIBI</a>
-              </div>
+              <div class="cart-action"><a class="cart-go" href="./sibi-alphabet/">Buka SIBI</a></div>
             </div>
-
             <div class="cart-slot" data-cabinet="6" data-reveal style="--i: 6" role="listitem" tabindex="0">
-              <span class="figure">07</span>
-              <h3>Air Synth</h3>
+              <span class="figure">07</span><h3>Air Synth</h3>
               <p class="cart-desc">Mainkan synthesizer neon dan osiloskop musik lewat gerak tangan.</p>
-              <div class="cart-action">
-                <a class="cart-go" href="./air-theremin/">Buka Air Synth</a>
-              </div>
+              <div class="cart-action"><a class="cart-go" href="./air-theremin/">Buka Air Synth</a></div>
+            </div>
+            <div class="cart-slot" data-cabinet="7" data-reveal style="--i: 7" role="listitem" tabindex="0">
+              <span class="figure">08</span><h3>Naruto Jutsu Dojo</h3>
+              <p class="cart-desc">Keluarkan Rasengan, Chidori, Kage Bunshin, Rasenshuriken, Susanoo, dan Tsukuyomi.</p>
+              <div class="cart-action"><a class="cart-go" href="./ninja-jutsu/">Buka Jutsu Dojo</a></div>
+            </div>
+            <div class="cart-slot" data-cabinet="8" data-reveal style="--i: 8" role="listitem" tabindex="0">
+              <span class="figure">09</span><h3>Anime Eye &amp; Mask</h3>
+              <p class="cart-desc">Sharingan evolusi, Gojo Six Eyes, Laser Mata, Topeng Kitsune, dan Sage Mode.</p>
+              <div class="cart-action"><a class="cart-go" href="./anime-face/">Buka Anime Face</a></div>
             </div>
           </div>
         </div>
@@ -323,6 +284,8 @@
           <a href="./hand-ninja/">Hand Blade</a>
           <a href="./sibi-alphabet/">Isyarat SIBI</a>
           <a href="./air-theremin/">Air Synth</a>
+          <a href="./ninja-jutsu/">Naruto Jutsu Dojo</a>
+          <a href="./anime-face/">Anime Eye &amp; Mask</a>
         </nav>
 
         <div class="footer-meta" data-reveal style="--i: 2">

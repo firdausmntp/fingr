@@ -1,0 +1,106 @@
+cff-version: 1.2.0
+title: "fingr: Browser-Native Computer Vision and Motion Arcade Studio"
+message: "Jika Anda menggunakan perangkat lunak ini dalam riset, publikasi akademik, atau proyek kreatif, mohon sitasi menggunakan metadata berikut."
+type: software
+authors:
+  - family-names: "Utomo"
+    given-names: "Firdaus Satrio"
+repository-code: "https://github.com/firdausmntp/fingr"
+url: "https://firdausmntp.github.io/fingr/"
+version: "0.2.0"
+date-released: "2026-12-06"
+keywords:
+  - computer-vision
+  - mediapipe
+  - webassembly
+  - webgl2
+  - web-audio-api
+  - hand-tracking
+  - face-mesh
+  - gesture-recognition
+  - sibi-sign-language
+  - interactive-arcade
+references:
+  - type: article
+    title: "MediaPipe: A Framework for Building Perception Pipelines"
+    authors:
+      - family-names: "Lugaresi"
+        given-names: "Camillo"
+      - family-names: "Tang"
+        given-names: "Jiuqiang"
+      - family-names: "Nash"
+        given-names: "Hadon"
+      - family-names: "McClanahan"
+        given-names: "Chris"
+      - family-names: "Uboweja"
+        given-names: "Esha"
+      - family-names: "Hays"
+        given-names: "Michael"
+      - family-names: "Zhang"
+        given-names: "Fan"
+      - family-names: "Chang"
+        given-names: "Chuo-Ling"
+      - family-names: "Yong"
+        given-names: "Ming Guang"
+      - family-names: "Lee"
+        given-names: "Juhyun"
+      - family-names: "Chang"
+        given-names: "Wan-Teh"
+      - family-names: "Hua"
+        given-names: "Wei"
+      - family-names: "Georg"
+        given-names: "Manfred"
+      - family-names: "Grundmann"
+        given-names: "Matthias"
+    year: 2019
+    journal: "arXiv preprint arXiv:1906.08172"
+    url: "https://arxiv.org/abs/1906.08172"
+  - type: conference-paper
+    title: "MediaPipe Hands: On-device Real-time Hand Tracking"
+    authors:
+      - family-names: "Zhang"
+        given-names: "Fan"
+      - family-names: "Bazarevsky"
+        given-names: "Valentin"
+      - family-names: "Vakunov"
+        given-names: "Andrey"
+      - family-names: "Tkachenka"
+        given-names: "Andrei"
+      - family-names: "Sung"
+        given-names: "George"
+      - family-names: "Chang"
+        given-names: "Chuo-Ling"
+      - family-names: "Grundmann"
+        given-names: "Matthias"
+    year: 2020
+    collection-title: "CVPR Workshop on Computer Vision for Augmented and Virtual Reality"
+    url: "https://arxiv.org/abs/2006.10214"
+  - type: conference-paper
+    title: "Real-time Facial Surface Geometry from Monocular Video on Mobile GPUs"
+    authors:
+      - family-names: "Kartynnik"
+        given-names: "Yury"
+      - family-names: "Ablavatski"
+        given-names: "Artsiom"
+      - family-names: "Grishchenko"
+        given-names: "Ivan"
+      - family-names: "Grundmann"
+        given-names: "Matthias"
+    year: 2019
+    collection-title: "CVPR Workshop on Computer Vision for Augmented and Virtual Reality"
+    url: "https://arxiv.org/abs/1907.06724"
+  - type: conference-paper
+    title: "1€ Filter: A Simple Speed-based Low-pass Filter for Noisy Input in Interactive Systems"
+    authors:
+      - family-names: "Casiez"
+        given-names: "Gery"
+      - family-names: "Roussel"
+        given-names: "Nicolas"
+      - family-names: "Vogel"
+        given-names: "Daniel"
+    year: 2012
+    collection-title: "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '12)"
+    start: 2527
+    end: 2530
+    doi: "10.1145/2207676.2208639"
+    url: "https://doi.org/10.1145/2207676.2208639"

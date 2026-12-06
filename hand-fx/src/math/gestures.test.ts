@@ -11,12 +11,17 @@ import { MEDIAPIPE_VERSION } from "../config";
 import {
   evaluateHandGestures,
   fingersUp,
+  isChidoriPoint,
   isFingerHeart,
   isOpenPalmAura,
+  isPortalSign,
+  isRasenganClaw,
   isRock,
   isThumbDown,
   isVictoryConfetti,
+  twoHandBunshinSeal,
   twoHandHeart,
+  twoHandKamehameha,
   type Landmark,
 } from "./gestures";
 import { projectNormalizedPoint } from "./projection";
@@ -195,5 +200,45 @@ describe("hand-fx config & gesture classifier", () => {
     expect(embed).toContain("auto_play=true");
     expect(embed).toContain(encodeURIComponent(DEFAULT_SOUNDCLOUD_TRACK_URL));
     expect(formatSoundCloudSlug(DEFAULT_SOUNDCLOUD_TRACK_URL)).toBe("DJ Kau Goreskan Luka Hati");
+  });
+
+  it("classifies Rasengan, Chidori, Portal, Kage Bunshin seal, and Kamehameha hands", () => {
+    const rasengan = baseHand();
+    rasengan[8] = { x: 0.44, y: 0.35 };
+    rasengan[12] = { x: 0.5, y: 0.33 };
+    rasengan[16] = { x: 0.55, y: 0.35 };
+    expect(isRasenganClaw(fingersUp(rasengan))).toBe(true);
+
+    const chidori = baseHand();
+    chidori[8] = { x: 0.44, y: 0.35 };
+    expect(isChidoriPoint(fingersUp(chidori))).toBe(true);
+
+    const portal = baseHand();
+    portal[4] = { x: 0.49, y: 0.52 };
+    portal[12] = { x: 0.51, y: 0.52 };
+    portal[16] = { x: 0.55, y: 0.35 };
+    portal[20] = { x: 0.59, y: 0.37 };
+    expect(isPortalSign(portal, fingersUp(portal))).toBe(true);
+
+    const hA = baseHand(0.45, 0.7);
+    const hB = baseHand(0.55, 0.7);
+    hA[8] = { x: 0.49, y: 0.45 };
+    hB[8] = { x: 0.51, y: 0.45 };
+    expect(twoHandBunshinSeal([hA, hB])).not.toBeNull();
+
+    const kA = baseHand(0.45, 0.7);
+    const kB = baseHand(0.55, 0.7);
+    for (const h of [kA, kB]) {
+      h[8] = { x: h[0]!.x - 0.06, y: 0.35 };
+      h[12] = { x: h[0]!.x, y: 0.34 };
+      h[16] = { x: h[0]!.x + 0.05, y: 0.36 };
+      h[20] = { x: h[0]!.x + 0.09, y: 0.38 };
+    }
+    const pair = twoHandKamehameha([kA, kB]);
+    expect(pair).not.toBeNull();
+    const sum = evaluateHandGestures([kA, kB], ["Left", "Right"], {
+      hearts: false, rain: false, disco: false, kamehameha: true,
+    });
+    expect(sum.kamehamehaPower).toBe(2);
   });
 });

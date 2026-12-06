@@ -8,7 +8,7 @@ import {
 } from "./biarkanTrack";
 
 export type FxMusicStyle = "soundcloud" | "custom" | "takkan" | "akulupa" | "auto" | "edm" | "kawaii" | "synthwave" | "lofi" | "off";
-export type FxSceneKind = "disco" | "hearts" | "aura" | "confetti" | "rain" | "idle";
+export type FxSceneKind = "jutsu" | "disco" | "hearts" | "aura" | "confetti" | "rain" | "idle";
 
 interface PatternSpec {
   stepMs: number;
@@ -92,6 +92,7 @@ export class FxBgmSequencer {
     if (style === "takkan" || style === "akulupa") return style;
     if (style !== "auto") return style;
     switch (scene) {
+      case "jutsu":
       case "disco":
         return "edm";
       case "hearts":

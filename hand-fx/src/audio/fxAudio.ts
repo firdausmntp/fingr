@@ -7,6 +7,7 @@ export class FxAudioEngine {
   private noiseBuffer: AudioBuffer | null = null;
   private lastHeartChimeMs = -Infinity;
   private lastDiscoBeatMs = -Infinity;
+  private lastJutsuSfxMs = -Infinity;
   private musicStyle: FxMusicStyle = "soundcloud";
   private lastScene: FxSceneKind = "disco";
   private outBus: GainNode | null = null;
@@ -223,6 +224,35 @@ export class FxAudioEngine {
     env.connect(this.ensureBus(ctx));
     src.start(now);
     src.stop(now + 1.28);
+  }
+
+  playJutsuSfx(kind: "rasengan" | "chidori" | "bunshin" | "kamehameha" | "portal", nowMs: number): void {
+    const cooldown = kind === "bunshin" ? 650 : 380;
+    if (!this.enabled || nowMs - this.lastJutsuSfxMs < cooldown) return;
+    this.lastJutsuSfxMs = nowMs;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const bus = this.ensureBus(ctx);
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    if (kind === "chidori") {
+      osc.type = "sawtooth"; osc.frequency.setValueAtTime(1480, t); osc.frequency.exponentialRampToValueAtTime(420, t + 0.14);
+      env.gain.setValueAtTime(0.11, t); env.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    } else if (kind === "rasengan") {
+      osc.type = "sine"; osc.frequency.setValueAtTime(190, t); osc.frequency.exponentialRampToValueAtTime(520, t + 0.24);
+      env.gain.setValueAtTime(0.14, t); env.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+    } else if (kind === "bunshin") {
+      osc.type = "triangle"; osc.frequency.setValueAtTime(140, t); osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      env.gain.setValueAtTime(0.24, t); env.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    } else if (kind === "kamehameha") {
+      osc.type = "sawtooth"; osc.frequency.setValueAtTime(110, t); osc.frequency.exponentialRampToValueAtTime(280, t + 0.28);
+      env.gain.setValueAtTime(0.14, t); env.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    } else {
+      osc.type = "triangle"; osc.frequency.setValueAtTime(340, t); osc.frequency.exponentialRampToValueAtTime(680, t + 0.2);
+      env.gain.setValueAtTime(0.11, t); env.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    }
+    osc.connect(env); env.connect(bus); osc.start(t); osc.stop(t + 0.31);
   }
 
   tickDiscoBeat(nowMs: number): void {

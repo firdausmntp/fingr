@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Anime Eye & Mask: Sharingan, Gojo Six Eyes, Laser Mata, Napas Api, Topeng Kitsune, Scouter 9000+, dan Sage Naruto berbasis pelacakan wajah karya Firdaus Satrio Utomo." />
+    <title>Anime Eye &amp; Mask oleh Firdaus Satrio Utomo</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script>document.documentElement.classList.add("js");</script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <a class="back-link" href="../" aria-label="Kembali ke studio fingr">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+            <span>Studio</span>
+          </a>
+          <div class="title-stack">
+            <h1>Anime Eye &amp; Mask</h1>
+            <p class="subtitle">Karya Firdaus Satrio Utomo</p>
+          </div>
+        </div>
+        <div class="controls-bar">
+          <span id="delegate-pill" class="pill pill-muted" role="status">Standby</span>
+          <span id="power-pill" class="pill pill-mono">Evo: Tomoe 3</span>
+          <label class="control-select">
+            <span>Cahaya</span>
+            <select id="light-mode" name="light-mode">
+              <option value="auto">Auto</option>
+              <option value="boost">Terang</option>
+              <option value="night">Malam</option>
+              <option value="normal">Normal</option>
+            </select>
+          </label>
+          <button id="mute-btn" type="button" class="btn-ghost active"><span class="btn-label">Suara: Nyala</span></button>
+          <button id="snap-btn" type="button" class="btn-ghost">Foto</button>
+          <button id="record-btn" type="button" class="btn-ghost">Rekam</button>
+          <button id="camera-btn" type="button" class="btn-primary"><span class="btn-label">Mulai Kamera</span></button>
+        </div>
+      </header>
+      <main class="stage-wrap">
+        <video id="webcam" class="stage-video" autoplay playsinline muted poster="../assets/favicon.svg"></video>
+        <canvas id="face-canvas" class="stage-canvas" aria-label="Kanvas efek wajah anime"></canvas>
+        <div class="bottom-dock">
+          <div id="status-toast" class="dock-status" role="status">
+            <strong>Mode Wajah Anime:</strong> Pilih efek 1 sampai 7, klik/tahan Spasi untuk laser &amp; api, atau nyalakan kamera (kedip = evolusi mata)!
+          </div>
+          <div class="dock-controls" role="group" aria-label="Pilihan kekuatan wajah anime">
+            <button type="button" class="mode-btn active" data-power="sharingan">1 Sharingan</button>
+            <button type="button" class="mode-btn" data-power="gojo">2 Gojo Eyes</button>
+            <button type="button" class="mode-btn" data-power="laser">3 Laser Mata</button>
+            <button type="button" class="mode-btn" data-power="katon">4 Napas Api</button>
+            <button type="button" class="mode-btn" data-power="kitsune">5 Topeng Kitsune</button>
+            <button type="button" class="mode-btn" data-power="scouter">6 Scouter 9000+</button>
+            <button type="button" class="mode-btn" data-power="sage">7 Sage Naruto</button>
+            <button id="evo-btn" type="button" class="btn-ghost">Evo Mata</button>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
