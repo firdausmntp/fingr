@@ -1,12 +1,21 @@
 import { describe, expect, it } from "bun:test";
 import pkg from "../../package.json";
+import { TAKKAN_TOTAL_STEPS, getTakkanStepSpec } from "../audio/biarkanTrack";
+import {
+  DEFAULT_SOUNDCLOUD_TRACK_URL,
+  buildSoundCloudEmbedSrc,
+  formatSoundCloudSlug,
+  normalizeSoundCloudTrackUrl,
+} from "../audio/soundcloudDeck";
 import { MEDIAPIPE_VERSION } from "../config";
 import {
   evaluateHandGestures,
   fingersUp,
   isFingerHeart,
+  isOpenPalmAura,
   isRock,
   isThumbDown,
+  isVictoryConfetti,
   twoHandHeart,
   type Landmark,
 } from "./gestures";
@@ -100,6 +109,22 @@ describe("hand-fx config & gesture classifier", () => {
     expect(summary.discoPower).toBe(0);
   });
 
+  it("detects open palm aura and victory confetti gestures", () => {
+    const palm = baseHand();
+    palm[8] = { x: 0.42, y: 0.34 };
+    palm[12] = { x: 0.49, y: 0.31 };
+    palm[16] = { x: 0.55, y: 0.34 };
+    palm[20] = { x: 0.61, y: 0.38 };
+    const upPalm = fingersUp(palm);
+    expect(isOpenPalmAura(upPalm)).toBe(true);
+
+    const peace = baseHand();
+    peace[8] = { x: 0.42, y: 0.34 };
+    peace[12] = { x: 0.54, y: 0.32 };
+    const upPeace = fingersUp(peace);
+    expect(isVictoryConfetti(peace, upPeace)).toBe(true);
+  });
+
   it("respects enabledfx filters and projects cover coordinates cleanly", () => {
     const hand = baseHand();
     hand[8] = { x: 0.44, y: 0.35 };
@@ -121,5 +146,54 @@ describe("hand-fx config & gesture classifier", () => {
       mirrored: true,
     });
     expect(pt).toEqual({ x: 480, y: 180 });
+  });
+
+  it("produces 128-step DJ Takkan Ku Ingat Lagi chorus build, riser, and Jedag-Jedug drop specs", () => {
+    const start = getTakkanStepSpec(0);
+    expect(start.phase).toBe("build");
+    expect(start.leadHz).toBe(880);
+    expect(start.offbeatDonk).toBe(false);
+
+    const step2 = getTakkanStepSpec(2);
+    expect(step2.leadHz).toBe(739.99);
+
+    const riser = getTakkanStepSpec(56);
+    expect(riser.phase).toBe("riser");
+    expect(riser.kick).toBe(true);
+    expect(riser.clap).toBe(true);
+
+    const dropStart = getTakkanStepSpec(64);
+    expect(dropStart.phase).toBe("drop");
+    expect(dropStart.leadHz).toBe(880);
+    expect(dropStart.kick).toBe(true);
+
+    const dropOffbeat = getTakkanStepSpec(66);
+    expect(dropOffbeat.offbeatDonk).toBe(true);
+    expect(dropOffbeat.hat).toBe(true);
+
+    const resolve = getTakkanStepSpec(120);
+    expect(resolve.leadHz).toBe(587.33);
+    expect(resolve.bassHz).toBe(73.42);
+
+    for (let s = 0; s < TAKKAN_TOTAL_STEPS; s += 1) {
+      const spec = getTakkanStepSpec(s);
+      expect(Number.isFinite(spec.bassHz) && spec.bassHz > 0).toBe(true);
+      expect(spec.chordHz.length).toBe(3);
+    }
+  });
+
+  it("normalizes SoundCloud track URLs, iframe snippets, and builds embed widget URLs", () => {
+    expect(normalizeSoundCloudTrackUrl(`${DEFAULT_SOUNDCLOUD_TRACK_URL}?si=abc123&utm_source=web`)).toBe(
+      DEFAULT_SOUNDCLOUD_TRACK_URL,
+    );
+    const iframeHtml = `<iframe width="100%" height="166" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(DEFAULT_SOUNDCLOUD_TRACK_URL)}&color=%23ff5500"></iframe>`;
+    expect(normalizeSoundCloudTrackUrl(iframeHtml)).toBe(DEFAULT_SOUNDCLOUD_TRACK_URL);
+    expect(normalizeSoundCloudTrackUrl("https://example.com/song.mp3")).toBeNull();
+
+    const embed = buildSoundCloudEmbedSrc(DEFAULT_SOUNDCLOUD_TRACK_URL, true);
+    expect(embed.startsWith("https://w.soundcloud.com/player/?")).toBe(true);
+    expect(embed).toContain("auto_play=true");
+    expect(embed).toContain(encodeURIComponent(DEFAULT_SOUNDCLOUD_TRACK_URL));
+    expect(formatSoundCloudSlug(DEFAULT_SOUNDCLOUD_TRACK_URL)).toBe("DJ Kau Goreskan Luka Hati");
   });
 });

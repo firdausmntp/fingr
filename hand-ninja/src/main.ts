@@ -17,6 +17,7 @@ import {
   type BladeCursor,
   type BladeTrailPoint,
 } from "./render/slicerRenderer";
+import { bindStageRecorder } from "./recorder";
 import { HandVisionController } from "./vision";
 
 const videoEl = document.getElementById("webcam") as HTMLVideoElement;
@@ -27,6 +28,7 @@ const modeSelect = document.getElementById("game-mode") as HTMLSelectElement;
 const lightSelect = document.getElementById("light-mode") as HTMLSelectElement;
 const muteBtn = document.getElementById("mute-btn") as HTMLButtonElement;
 const muteLabel = muteBtn.querySelector(".btn-label") as HTMLSpanElement;
+const recordBtn = document.getElementById("record-btn") as HTMLButtonElement | null;
 const cameraBtn = document.getElementById("camera-btn") as HTMLButtonElement;
 const cameraLabel = cameraBtn.querySelector(".btn-label") as HTMLSpanElement;
 const toastEl = document.getElementById("status-toast") as HTMLDivElement;
@@ -121,7 +123,8 @@ lightSelect.addEventListener("change", () => {
 muteBtn.addEventListener("click", () => {
   sound.muted = !sound.muted;
   muteLabel.textContent = sound.muted ? "Suara: Bisu" : "Suara: Nyala";
-  if (!sound.muted) sound.unlock();
+  if (sound.muted) sound.setBgmPlaying(false);
+  else sound.unlock();
 });
 
 async function toggleCamera(): Promise<void> {
@@ -170,6 +173,19 @@ async function toggleCamera(): Promise<void> {
     cameraBtn.disabled = false;
   }
 }
+
+const stageRecorder = bindStageRecorder({
+  button: recordBtn,
+  snapButton: document.getElementById("snap-btn") as HTMLButtonElement | null,
+  filePrefix: "fingr-hand-blade",
+  video: videoEl,
+  layers: [canvasEl],
+  isCameraActive: () => cameraActive,
+  videoOpacity: 0.88,
+  unlockAudio: () => sound.unlock(),
+  getAudioStream: () => sound.getRecordStream(),
+  onStatus: (msg, isErr) => setToast(isErr ? "Gagal Rekam" : "Perekaman Blade", msg, isErr),
+});
 
 cameraBtn.addEventListener("click", () => void toggleCamera());
 
@@ -224,6 +240,7 @@ function renderLoop(nowMs: number): void {
   const prevPhase = simState.phase;
   const prevBest = simState.bestScore;
   const events = stepSlicerSim(simState, dtSec, width, height, segments);
+  sound.setBgmPlaying(simState.phase !== "gameover" || stageRecorder.isRecording());
 
   if (events.slicedCount > 0) sound.playSlice(simState.comboCount, events.prismSliced);
   if (events.bombHit) sound.playBomb();
@@ -250,6 +267,7 @@ function cleanup(): void {
     window.cancelAnimationFrame(rafId);
     rafId = null;
   }
+  stageRecorder.dispose();
   stopCamera(videoEl, stream);
   stream = null;
   vision?.close();

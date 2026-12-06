@@ -10,6 +10,8 @@
     <title>Hand FX Studio oleh Firdaus Satrio Utomo</title>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
     <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/scDock.css" />
+    <script>document.documentElement.classList.add("js");</script>
   </head>
   <body>
     <div class="app-shell">
@@ -40,6 +42,21 @@
               <option value="normal">Normal</option>
             </select>
           </label>
+          <label class="control-select">
+            <span>Musik</span>
+            <select id="bgm-mode" name="bgm-mode">
+              <option value="soundcloud" selected>SoundCloud DJ</option>
+              <option value="custom">File MP3 Lokal</option>
+              <option value="takkan">Synth: Takkan Ingat</option>
+              <option value="akulupa">Synth: Aku Dah Lupa</option>
+              <option value="auto">Synth: Auto Efek</option>
+              <option value="edm">Synth: Club EDM</option>
+              <option value="kawaii">Synth: Kawaii Pop</option>
+              <option value="synthwave">Synth: Synthwave</option>
+              <option value="lofi">Synth: Lo-Fi Chill</option>
+              <option value="off">Hanya SFX</option>
+            </select>
+          </label>
           <button id="skeleton-btn" type="button" class="btn-ghost active">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="5" r="2" />
@@ -68,6 +85,7 @@
             </svg>
             <span>Simpan PNG</span>
           </button>
+          <button id="record-btn" type="button" class="btn-ghost">Rekam</button>
           <button id="camera-btn" type="button" class="btn-primary">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
@@ -82,6 +100,22 @@
         <video id="webcam" class="stage-video" autoplay playsinline muted poster="../assets/favicon.svg"></video>
         <canvas id="fx-canvas" class="stage-canvas" aria-label="Kanvas efek gestur tangan"></canvas>
 
+        <section id="sc-dock" class="sc-dock" aria-label="Pemutar lagu SoundCloud">
+          <div class="sc-bar">
+            <input id="sc-url-input" class="sc-input" type="url" aria-label="Link lagu SoundCloud" placeholder="Tempel link SoundCloud..." />
+            <button id="sc-load-btn" type="button" class="btn-ghost">Muat</button>
+            <label class="sc-file-btn">
+              <span>MP3</span>
+              <input id="sc-file-input" class="sr-only" type="file" accept="audio/*" />
+            </label>
+            <button id="sc-collapse-btn" type="button" class="btn-ghost" aria-expanded="true">Lipat</button>
+          </div>
+          <div id="sc-body" class="sc-body">
+            <button id="sc-play-cta" type="button" class="sc-play-cta">Putar SoundCloud</button>
+            <div id="sc-frame-slot" class="sc-frame-slot" hidden></div>
+          </div>
+        </section>
+
         <div class="bottom-dock">
           <div id="banner" class="dock-status" role="status">
             <strong>Preview Aktif:</strong> Pilih efek di bawah atau nyalakan kamera untuk gestur tangan.
@@ -92,6 +126,8 @@
             <button type="button" class="mode-btn" data-mode="hearts">Love</button>
             <button type="button" class="mode-btn" data-mode="rain">Hujan Petir</button>
             <button type="button" class="mode-btn active" data-mode="disco">Disko Laser</button>
+            <button type="button" class="mode-btn" data-mode="aura">Api Aura</button>
+            <button type="button" class="mode-btn" data-mode="confetti">Konfeti</button>
             <button id="power-btn" type="button" class="power-btn" aria-label="Lipatgandakan intensitas efek">2x</button>
           </div>
         </div>

@@ -8,17 +8,21 @@
     "blink-flappy",
     "pinch-canvas",
     "hand-fx",
-    "hand-ninja"
+    "hand-ninja",
+    "sibi-alphabet",
+    "air-theremin"
   ],
   "scripts": {
-    "test": "bun test finger-drum-pad/src blink-flappy/src pinch-canvas/src hand-fx/src hand-ninja/src",
-    "typecheck": "bun run --cwd finger-drum-pad typecheck && bun run --cwd blink-flappy typecheck && bun run --cwd pinch-canvas typecheck && bun run --cwd hand-fx typecheck && bun run --cwd hand-ninja typecheck",
+    "test": "bun test finger-drum-pad/src blink-flappy/src pinch-canvas/src hand-fx/src hand-ninja/src sibi-alphabet/src air-theremin/src",
+    "typecheck": "bun run --cwd finger-drum-pad typecheck && bun run --cwd blink-flappy typecheck && bun run --cwd pinch-canvas typecheck && bun run --cwd hand-fx typecheck && bun run --cwd hand-ninja typecheck && bun run --cwd sibi-alphabet typecheck && bun run --cwd air-theremin typecheck",
     "build:pages": "bun scripts/build-pages.ts",
     "dev:fx": "bun run --cwd hand-fx dev",
     "dev:drum": "bun run --cwd finger-drum-pad dev",
     "dev:flappy": "bun run --cwd blink-flappy dev",
     "dev:canvas": "bun run --cwd pinch-canvas dev",
-    "dev:ninja": "bun run --cwd hand-ninja dev"
+    "dev:ninja": "bun run --cwd hand-ninja dev",
+    "dev:sibi": "bun run --cwd sibi-alphabet dev",
+    "dev:synth": "bun run --cwd air-theremin dev"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

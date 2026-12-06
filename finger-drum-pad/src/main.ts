@@ -1,20 +1,11 @@
-import { DrumSynth } from "./audio/drumSynth";
+import { DrumBeatLooper } from "./audio/beatLooper";
+import { DrumSynth, type GrooveId } from "./audio/drumSynth";
 import { describeCameraError, startCamera, stopCamera } from "./camera";
-import {
-  DRUM_PADS,
-  STRIKE_PHYSICS,
-  type DrumPadSpec,
-  type DrumVoice,
-} from "./config";
-import {
-  computePadPixelRects,
-  createStickState,
-  stepStickAgainstPads,
-  type PadPixelRect,
-  type StickState,
-} from "./math/drumTrigger";
-import { Point2DFilter } from "./math/oneEuroFilter";
-import { projectNormalizedPoint } from "./math/projection";
+import { DRUM_PADS, type DrumPadSpec, type DrumVoice } from "./config";
+import { DrumHandTracker } from "./drumHandTracker";
+import { type LightMode } from "./lighting";
+import { computePadPixelRects, type PadPixelRect } from "./math/drumTrigger";
+import { bindStageRecorder } from "./recorder";
 import {
   renderDrumStage,
   syncStageCanvasSize,
@@ -22,13 +13,14 @@ import {
   type Ripple,
   type StickVisual,
 } from "./render/stageRenderer";
-import { type LightMode } from "./lighting";
 import { HandVisionController } from "./vision";
 
 document.documentElement.classList.add("js");
 const videoEl = document.getElementById("webcam") as HTMLVideoElement;
 const canvasEl = document.getElementById("overlay") as HTMLCanvasElement;
 const cameraBtn = document.getElementById("camera-btn") as HTMLButtonElement;
+const loopBtn = document.getElementById("loop-btn") as HTMLButtonElement | null;
+const recordBtn = document.getElementById("record-btn") as HTMLButtonElement | null;
 const delegatePill = document.getElementById("delegate-pill") as HTMLSpanElement;
 const fpsPill = document.getElementById("fps-pill") as HTMLSpanElement;
 const stickModeSelect = document.getElementById("stick-mode") as HTMLSelectElement;
@@ -42,14 +34,14 @@ if (!ctx) {
 }
 
 const synth = new DrumSynth();
+const beatLooper = new DrumBeatLooper();
 const padFlashes = new Map<DrumVoice, PadFlash>();
 for (const pad of DRUM_PADS) {
   padFlashes.set(pad.id, { intensity: 0, lastVelocity: 0 });
 }
 
 const ripples: Ripple[] = [];
-const stickFilters = new Map<string, Point2DFilter>();
-const stickStates = new Map<string, StickState>();
+const handTracker = new DrumHandTracker();
 
 const keyMap = new Map<string, DrumPadSpec>();
 for (const pad of DRUM_PADS) {
@@ -79,31 +71,9 @@ function setBanner(title: string, detail: string, isError = false): void {
   bannerEl.append(strong, span);
 }
 
-function getFilter(key: string): Point2DFilter {
-  const existing = stickFilters.get(key);
-  if (existing) return existing;
-  const created = new Point2DFilter(
-    {
-      minCutoff: STRIKE_PHYSICS.oneEuroMinCutoff,
-      beta: STRIKE_PHYSICS.oneEuroBeta,
-      dCutoff: STRIKE_PHYSICS.oneEuroDCutoff,
-    },
-    STRIKE_PHYSICS.trackingLostResetMs,
-  );
-  stickFilters.set(key, created);
-  return created;
-}
-
-function getStickState(key: string): StickState {
-  const existing = stickStates.get(key);
-  if (existing) return existing;
-  const created = createStickState();
-  stickStates.set(key, created);
-  return created;
-}
-
-function triggerPad(pad: DrumPadSpec, velocity: number, x: number, y: number): void {
+function triggerPad(pad: DrumPadSpec, velocity: number, x: number, y: number, fromLoop = false): void {
   synth.trigger(pad.id, velocity);
+  if (!fromLoop) beatLooper.recordHit(pad.id, velocity, performance.now());
   padFlashes.set(pad.id, { intensity: 1, lastVelocity: velocity });
   ripples.push({ x, y, color: pad.color, ageSec: 0 });
 }
@@ -120,55 +90,17 @@ function processHandTracking(
   }
   const result = vision.detectFrame(videoEl);
   if (!result) return;
-
-  const seenKeys = new Set<string>();
-  const visuals: StickVisual[] = [];
-  const tipIndices = sticksPerHand === 4 ? [8, 12] : [8];
-
-  for (let handIdx = 0; handIdx < result.landmarks.length; handIdx += 1) {
-    const hand = result.landmarks[handIdx];
-    if (!hand) continue;
-    for (const tipIdx of tipIndices) {
-      const lm = hand[tipIdx];
-      if (!lm) continue;
-      const projected = projectNormalizedPoint(lm.x, lm.y, {
-        videoWidth: videoEl.videoWidth,
-        videoHeight: videoEl.videoHeight,
-        viewportWidth,
-        viewportHeight,
-        fit: "cover",
-        mirrored: true,
-      });
-      if (!projected) continue;
-
-      const key = `${handIdx}:${tipIdx}`;
-      seenKeys.add(key);
-      const smoothed = getFilter(key).filter(projected.x, projected.y, nowMs);
-      const hit = stepStickAgainstPads(
-        getStickState(key),
-        smoothed.x,
-        smoothed.y,
-        nowMs,
-        padRects,
-        STRIKE_PHYSICS,
-      );
-      if (hit) {
-        const padSpec = DRUM_PADS.find((p) => p.id === hit.padId);
-        if (padSpec) triggerPad(padSpec, hit.velocity, hit.x, hit.y);
-      }
-      visuals.push({
-        x: smoothed.x,
-        y: smoothed.y,
-        handIndex: handIdx,
-        fingerLabel: tipIdx === 8 ? "IDX" : "MID",
-      });
-    }
-  }
-
-  for (const [key, filter] of stickFilters) {
-    if (!seenKeys.has(key)) filter.reset();
-  }
-  activeSticks = visuals;
+  activeSticks = handTracker.process(
+    result,
+    videoEl.videoWidth,
+    videoEl.videoHeight,
+    viewportWidth,
+    viewportHeight,
+    nowMs,
+    sticksPerHand,
+    padRects,
+    triggerPad,
+  );
 }
 
 function tick(nowMs: number): void {
@@ -186,6 +118,11 @@ function tick(nowMs: number): void {
 
   const { width, height, dpr } = syncStageCanvasSize(canvasEl);
   const padRects = computePadPixelRects(DRUM_PADS, width, height);
+
+  beatLooper.tick(nowMs, (voice, vel) => {
+    const spec = DRUM_PADS.find((p) => p.id === voice);
+    if (spec) triggerPad(spec, vel, (spec.x + spec.w * 0.5) * width, (spec.y + spec.h * 0.5) * height, true);
+  });
 
   processHandTracking(width, height, nowMs, padRects);
   renderDrumStage(
@@ -261,8 +198,7 @@ function stopActiveCamera(): void {
   cameraRunning = false;
   activeSticks = [];
   videoEl.classList.remove("active");
-  for (const filter of stickFilters.values()) filter.reset();
-  stickStates.clear();
+  handTracker.reset();
 
   setBtnLabel(cameraBtn, "Mulai Kamera");
   cameraBtn.classList.remove("btn-secondary");
@@ -303,18 +239,48 @@ const onKeyDown = (ev: KeyboardEvent) => {
   triggerPad(pad, 0.9, cx, cy);
 };
 
+const stageRecorder = bindStageRecorder({
+  button: recordBtn,
+  snapButton: document.getElementById("snap-btn") as HTMLButtonElement | null,
+  filePrefix: "fingr-drum-pad",
+  video: videoEl,
+  layers: [canvasEl],
+  isCameraActive: () => cameraRunning,
+  videoOpacity: 0.86,
+  unlockAudio: () => synth.unlock(),
+  getAudioStream: () => synth.getRecordStream(),
+  onStatus: (msg, isErr) => setBanner(isErr ? "Gagal Rekam" : "Perekaman Drum", msg, isErr),
+});
+
+loopBtn?.addEventListener("click", () => {
+  synth.unlock();
+  const state = beatLooper.toggle(performance.now());
+  loopBtn.classList.toggle("recording", state === "recording");
+  loopBtn.classList.toggle("active", state === "playing");
+  if (state === "recording") {
+    loopBtn.textContent = "Stop Loop";
+    setBanner("Merekam Beat Loop", "Pukul pad drum atau tekan tombol D F L J Space K, lalu klik Stop Loop.");
+  } else if (state === "playing") {
+    loopBtn.textContent = "Loop Aktif";
+    setBanner("Beat Loop Berjalan", "Ketuk pad tambahan untuk overdub, atau klik Loop Aktif lagi untuk menghentikan.");
+  } else {
+    loopBtn.textContent = "Loop Beat";
+    setBanner("Beat Loop Berhenti", "Klik Loop Beat kapan saja untuk merekam ritme baru.");
+  }
+});
+
 cameraBtn.addEventListener("click", () => {
   void handleToggleCamera();
 });
 
 stickModeSelect.addEventListener("change", () => {
   sticksPerHand = stickModeSelect.value === "4" ? 4 : 2;
-  stickFilters.clear();
-  stickStates.clear();
+  handTracker.reset();
 });
 
 metronomeSelect.addEventListener("change", () => {
-  synth.setMetronomeBpm(Number(metronomeSelect.value) || 0);
+  synth.unlock();
+  synth.setGroove((metronomeSelect.value as GrooveId) || "off");
 });
 
 lightSelect?.addEventListener("change", () => {
@@ -331,6 +297,8 @@ function dispose(): void {
     window.cancelAnimationFrame(rafId);
     rafId = null;
   }
+  stageRecorder.dispose();
+  beatLooper.clear();
   canvasEl.removeEventListener("pointerdown", onPointerDown);
   window.removeEventListener("keydown", onKeyDown);
   stopCamera(videoEl, stream);

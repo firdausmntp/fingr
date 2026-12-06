@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Air Synth: synthesizer gelombang musik neon berbasis posisi tangan di browser karya Firdaus Satrio Utomo."
+    />
+    <title>Air Synth oleh Firdaus Satrio Utomo</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script>document.documentElement.classList.add("js");</script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <a class="back-link" href="../" aria-label="Kembali ke studio fingr">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Studio</span>
+          </a>
+          <div class="title-stack">
+            <h1>Air Synth</h1>
+            <p class="subtitle">Karya Firdaus Satrio Utomo</p>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <span id="delegate-pill" class="pill pill-muted" role="status">Standby</span>
+          <span id="note-pill" class="pill pill-mono">Nada: -</span>
+
+          <label class="control-select">
+            <span>Skala</span>
+            <select id="scale-mode" name="scale-mode">
+              <option value="pentatonic">Pentatonik</option>
+              <option value="synthwave">Synthwave</option>
+              <option value="major">Mayor</option>
+              <option value="free">Theremin Bebas</option>
+            </select>
+          </label>
+
+          <label class="control-select">
+            <span>Suara</span>
+            <select id="preset-mode" name="preset-mode">
+              <option value="lead">Synth Lead</option>
+              <option value="pad">Warm Pad</option>
+              <option value="chiptune">8-Bit Arcade</option>
+            </select>
+          </label>
+
+          <label class="control-select">
+            <span>Beat</span>
+            <select id="beat-mode" name="beat-mode">
+              <option value="synthwave">Synthwave 110</option>
+              <option value="lofi">Lo-Fi 86</option>
+              <option value="arcade">Arcade 128</option>
+              <option value="off">Tanpa Beat</option>
+            </select>
+          </label>
+
+          <label class="control-select">
+            <span>Cahaya</span>
+            <select id="light-mode" name="light-mode">
+              <option value="auto">Auto</option>
+              <option value="boost">Terang</option>
+              <option value="night">Malam</option>
+              <option value="normal">Normal</option>
+            </select>
+          </label>
+
+          <button id="mute-btn" type="button" class="btn-ghost active">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <span class="btn-label">Suara: Nyala</span>
+          </button>
+          <button id="snap-btn" type="button" class="btn-ghost">Foto</button>
+          <button id="record-btn" type="button" class="btn-ghost">Rekam</button>
+
+          <button id="camera-btn" type="button" class="btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <span class="btn-label">Mulai Kamera</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="stage-wrap">
+        <video id="webcam" class="stage-video" autoplay playsinline muted poster="../assets/favicon.svg"></video>
+        <canvas id="synth-canvas" class="stage-canvas" aria-label="Papan instrumen Air Synth"></canvas>
+
+        <div id="status-toast" class="stage-banner" role="status">
+          <strong>Mode Sentuh & Tetikus Aktif:</strong> Tekan lalu geser di layar untuk memainkan nada & filter cahaya, atau nyalakan kamera (buka tangan = bunyi, kepal = diam).
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

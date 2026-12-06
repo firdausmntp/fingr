@@ -1,12 +1,47 @@
 import type { DrumVoice } from "../config";
+import { BackingGroovePlayer, type GrooveId } from "./backingGroove";
 
-/** Zero-asset Web Audio API synthesizer for 6 drum voices + optional metronome. */
+export type { GrooveId };
+
+/** Zero-asset Web Audio API synthesizer for 6 drum voices + backing grooves. */
 export class DrumSynth {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private openHatStopFn: (() => void) | null = null;
-  private metronomeTimerId: number | null = null;
-  private metronomeBeat = 0;
+  private outBus: GainNode | null = null;
+  private recDest: MediaStreamAudioDestinationNode | null = null;
+  private keepOsc: OscillatorNode | null = null;
+  private grooveId: GrooveId = "funk-108";
+  private readonly groove = new BackingGroovePlayer(() => {
+    const ctx = this.ensureContext();
+    return ctx ? { ctx, out: this.ensureBus(ctx) } : null;
+  });
+
+  private ensureBus(ctx: AudioContext): AudioNode {
+    if (!this.outBus) {
+      this.outBus = ctx.createGain();
+      this.outBus.connect(ctx.destination);
+    }
+    return this.outBus;
+  }
+
+  getRecordStream(): MediaStream | null {
+    const ctx = this.ctx ?? null;
+    if (!ctx) return null;
+    const bus = this.ensureBus(ctx);
+    if (!this.recDest && typeof ctx.createMediaStreamDestination === "function") {
+      this.recDest = ctx.createMediaStreamDestination();
+      bus.connect(this.recDest);
+      const keepOsc = ctx.createOscillator();
+      const keepGain = ctx.createGain();
+      keepGain.gain.value = 0;
+      keepOsc.connect(keepGain);
+      keepGain.connect(this.recDest);
+      keepOsc.start();
+      this.keepOsc = keepOsc;
+    }
+    return this.recDest?.stream ?? null;
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -33,8 +68,17 @@ export class DrumSynth {
     return buffer;
   }
 
-  unlock(): void {
-    this.ensureContext();
+  async unlock(): Promise<void> {
+    const ctx = this.ensureContext();
+    if (ctx && ctx.state === "suspended") {
+      await Promise.race([
+        ctx.resume().catch(() => undefined),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 150)),
+      ]);
+    }
+    if (this.grooveId !== "off") {
+      this.groove.setGroove(this.grooveId);
+    }
   }
 
   trigger(voice: DrumVoice, velocity = 0.85): void {
@@ -69,41 +113,21 @@ export class DrumSynth {
     }
   }
 
-  setMetronomeBpm(bpm: number): void {
-    if (this.metronomeTimerId !== null) {
-      window.clearInterval(this.metronomeTimerId);
-      this.metronomeTimerId = null;
-    }
-    this.metronomeBeat = 0;
-
-    if (bpm <= 0) return;
-
-    this.ensureContext();
-    const intervalMs = Math.round((60 / bpm) * 1000);
-    this.playMetronomeTick();
-    this.metronomeTimerId = window.setInterval(() => {
-      this.playMetronomeTick();
-    }, intervalMs);
+  setGroove(id: GrooveId): void {
+    this.grooveId = id;
+    this.groove.setGroove(id);
   }
 
-  private playMetronomeTick(): void {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const accented = this.metronomeBeat % 4 === 0;
-    this.metronomeBeat += 1;
-
-    const osc = ctx.createOscillator();
-    const env = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(accented ? 1200 : 840, now);
-    env.gain.setValueAtTime(accented ? 0.14 : 0.08, now);
-    env.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-
-    osc.connect(env);
-    env.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.05);
+  setMetronomeBpm(bpm: number): void {
+    if (bpm <= 0) {
+      this.setGroove("off");
+    } else if (bpm <= 95) {
+      this.setGroove("metro-90");
+    } else if (bpm <= 115) {
+      this.setGroove("metro-110");
+    } else {
+      this.setGroove("metro-128");
+    }
   }
 
   private playKick(ctx: AudioContext, now: number, velocity: number): void {
@@ -117,7 +141,7 @@ export class DrumSynth {
     env.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
 
     osc.connect(env);
-    env.connect(ctx.destination);
+    env.connect(this.ensureBus(ctx));
     osc.start(now);
     osc.stop(now + 0.37);
   }
@@ -135,7 +159,7 @@ export class DrumSynth {
 
       noise.connect(filter);
       filter.connect(noiseEnv);
-      noiseEnv.connect(ctx.destination);
+      noiseEnv.connect(this.ensureBus(ctx));
       noise.start(now);
       noise.stop(now + 0.19);
     }
@@ -149,7 +173,7 @@ export class DrumSynth {
     bodyEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
 
     body.connect(bodyEnv);
-    bodyEnv.connect(ctx.destination);
+    bodyEnv.connect(this.ensureBus(ctx));
     body.start(now);
     body.stop(now + 0.13);
   }
@@ -180,7 +204,7 @@ export class DrumSynth {
     noise.connect(bandpass);
     bandpass.connect(highpass);
     highpass.connect(env);
-    env.connect(ctx.destination);
+    env.connect(this.ensureBus(ctx));
 
     noise.start(now);
     noise.stop(now + durationSec + 0.01);
@@ -207,7 +231,7 @@ export class DrumSynth {
     env.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
 
     osc.connect(env);
-    env.connect(ctx.destination);
+    env.connect(this.ensureBus(ctx));
     osc.start(now);
     osc.stop(now + 0.29);
   }
@@ -227,19 +251,23 @@ export class DrumSynth {
 
     noise.connect(highpass);
     highpass.connect(env);
-    env.connect(ctx.destination);
+    env.connect(this.ensureBus(ctx));
     noise.start(now);
     noise.stop(now + 0.74);
   }
 
   dispose(): void {
-    this.setMetronomeBpm(0);
+    this.groove.stop();
     this.openHatStopFn?.();
     this.openHatStopFn = null;
     if (this.ctx) {
       void this.ctx.close();
       this.ctx = null;
     }
+    try { this.keepOsc?.stop(); } catch { /* ignore */ }
+    this.keepOsc = null;
+    this.outBus = null;
+    this.recDest = null;
     this.noiseBuffer = null;
   }
 }

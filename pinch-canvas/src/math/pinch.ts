@@ -47,14 +47,35 @@ export function computePinchMidpointNormalized(
   return { x, y };
 }
 
+function isBoneExtended(
+  mcp: LandmarkPoint,
+  pip: LandmarkPoint,
+  tip: LandmarkPoint,
+  wrist: LandmarkPoint,
+): boolean {
+  const v1x = pip.x - mcp.x;
+  const v1y = pip.y - mcp.y;
+  const v2x = tip.x - pip.x;
+  const v2y = tip.y - pip.y;
+  const l1 = Math.hypot(v1x, v1y);
+  const l2 = Math.hypot(v2x, v2y);
+  if (l1 > 1e-4 && l2 > 1e-4) {
+    const cos = (v1x * v2x + v1y * v2y) / (l1 * l2);
+    if (cos > 0.45 && dist2D(mcp, tip) > dist2D(mcp, pip) * 1.32) return true;
+  }
+  return dist2D(wrist, tip) > dist2D(wrist, mcp) * 1.32;
+}
+
 /** Detects Victory / Peace gesture (index + middle extended, ring + pinky folded, unpinched) for hands-free color switch. */
 export function isPeaceColorSwitchGesture(
   landmarks: readonly LandmarkPoint[],
 ): boolean {
   const wrist = landmarks[0];
   const indexMcp = landmarks[5];
+  const indexPip = landmarks[6];
   const indexTip = landmarks[8];
   const middleMcp = landmarks[9];
+  const middlePip = landmarks[10];
   const middleTip = landmarks[12];
   const ringMcp = landmarks[13];
   const ringTip = landmarks[16];
@@ -62,26 +83,15 @@ export function isPeaceColorSwitchGesture(
   const pinkyTip = landmarks[20];
   const thumbTip = landmarks[4];
 
-  if (
-    !wrist ||
-    !indexMcp ||
-    !indexTip ||
-    !middleMcp ||
-    !middleTip ||
-    !ringMcp ||
-    !ringTip ||
-    !pinkyMcp ||
-    !pinkyTip ||
-    !thumbTip
-  ) {
+  if (!wrist || !indexMcp || !indexTip || !middleMcp || !middleTip || !ringMcp || !ringTip || !pinkyMcp || !pinkyTip || !thumbTip) {
     return false;
   }
 
-  const indexExt = dist2D(wrist, indexTip) > dist2D(wrist, indexMcp) * 1.32;
-  const middleExt = dist2D(wrist, middleTip) > dist2D(wrist, middleMcp) * 1.32;
+  const indexExt = isBoneExtended(indexMcp, indexPip ?? indexMcp, indexTip, wrist);
+  const middleExt = isBoneExtended(middleMcp, middlePip ?? middleMcp, middleTip, wrist);
   const ringFolded = dist2D(wrist, ringTip) < dist2D(wrist, ringMcp) * 1.18;
   const pinkyFolded = dist2D(wrist, pinkyTip) < dist2D(wrist, pinkyMcp) * 1.18;
-  const notPinching = dist2D(thumbTip, indexTip) > dist2D(wrist, middleMcp) * 0.48;
+  const notPinching = dist2D(thumbTip, indexTip) > dist2D(wrist, middleMcp) * 0.42;
 
   return indexExt && middleExt && ringFolded && pinkyFolded && notPinching;
 }

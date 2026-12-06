@@ -18,7 +18,7 @@ export const STRIKE_PHYSICS = {
   velocityForFullGainPxPerSec: 950, // uncalibrated
   rearmLiftVelocityPxPerSec: 90, // uncalibrated
   padCooldownMs: 115, // uncalibrated
-  trackingLostResetMs: 180, // uncalibrated
+  trackingLostResetMs: 240, // uncalibrated
   oneEuroMinCutoff: 1.8, // uncalibrated
   oneEuroBeta: 0.045, // uncalibrated
   oneEuroDCutoff: 1.0, // uncalibrated

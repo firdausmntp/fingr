@@ -57,7 +57,9 @@ export class VideoLightEnhancer {
   private mode: LightMode = "auto";
   private avgLuma = 96;
   private activeBadge = "";
+  private activeProfile: LightingProfile = resolveLightingProfile("auto", 96, "");
   private lastSampleMs = -Infinity;
+  private holdBoostUntilMs = -Infinity;
   private sampleCanvas: HTMLCanvasElement | null = null;
   private sampleCtx: CanvasRenderingContext2D | null = null;
   private procCanvas: HTMLCanvasElement | null = null;
@@ -67,7 +69,9 @@ export class VideoLightEnhancer {
   setMode(mode: LightMode, video?: HTMLVideoElement | null): void {
     this.mode = mode;
     this.lastSampleMs = -Infinity;
+    this.holdBoostUntilMs = -Infinity;
     const profile = resolveLightingProfile(this.mode, this.avgLuma, this.activeBadge);
+    this.activeProfile = profile;
     this.activeBadge = profile.badge;
     if (video) this.syncVideoStyle(video, profile);
   }
@@ -76,18 +80,33 @@ export class VideoLightEnhancer {
     return this.activeBadge;
   }
 
+  getAppliedFilterCss(): string {
+    return this.appliedCss;
+  }
+
   prepareSource(video: HTMLVideoElement, nowMs: number): HTMLVideoElement | HTMLCanvasElement {
-    if (this.mode === "auto" && nowMs - this.lastSampleMs >= 450) {
+    if (this.mode === "auto" && nowMs - this.lastSampleMs >= 1200) {
       this.lastSampleMs = nowMs;
       this.sampleLuma(video);
+      const next = resolveLightingProfile(this.mode, this.avgLuma, this.activeBadge);
+      if (next.needsBoost) {
+        this.activeProfile = next;
+        this.activeBadge = next.badge;
+        this.holdBoostUntilMs = nowMs + 2500;
+      } else if (nowMs >= this.holdBoostUntilMs) {
+        this.activeProfile = next;
+        this.activeBadge = next.badge;
+      }
+    } else if (this.mode !== "auto") {
+      this.activeProfile = resolveLightingProfile(this.mode, this.avgLuma, this.activeBadge);
+      this.activeBadge = this.activeProfile.badge;
     }
 
-    const profile = resolveLightingProfile(this.mode, this.avgLuma, this.activeBadge);
-    this.activeBadge = profile.badge;
+    const profile = this.activeProfile;
     this.syncVideoStyle(video, profile);
-    if (this.mode === "normal") return video;
+    if (!profile.needsBoost) return video;
 
-    const targetW = Math.min(640, video.videoWidth);
+    const targetW = Math.min(960, video.videoWidth);
     const targetH = Math.max(1, Math.round((targetW * video.videoHeight) / video.videoWidth));
     if (!this.procCanvas) {
       this.procCanvas = document.createElement("canvas");
@@ -98,7 +117,7 @@ export class VideoLightEnhancer {
       this.procCanvas.width = targetW;
       this.procCanvas.height = targetH;
     }
-    this.procCtx.filter = profile.needsBoost ? profile.filterCss : "none";
+    this.procCtx.filter = profile.filterCss;
     this.procCtx.drawImage(video, 0, 0, targetW, targetH);
     return this.procCanvas;
   }
@@ -107,6 +126,8 @@ export class VideoLightEnhancer {
     this.avgLuma = 96;
     this.activeBadge = "";
     this.lastSampleMs = -Infinity;
+    this.holdBoostUntilMs = -Infinity;
+    this.activeProfile = resolveLightingProfile(this.mode, this.avgLuma, "");
     if (video && this.appliedCss !== "none") {
       video.style.filter = "";
       this.appliedCss = "none";
@@ -125,14 +146,14 @@ export class VideoLightEnhancer {
     try {
       if (!this.sampleCanvas) {
         this.sampleCanvas = document.createElement("canvas");
-        this.sampleCanvas.width = 32;
-        this.sampleCanvas.height = 24;
+        this.sampleCanvas.width = 16;
+        this.sampleCanvas.height = 12;
         this.sampleCtx = this.sampleCanvas.getContext("2d", { willReadFrequently: true });
       }
       if (!this.sampleCtx) return;
-      this.sampleCtx.drawImage(video, 0, 0, 32, 24);
-      const data = this.sampleCtx.getImageData(0, 0, 32, 24).data;
-      this.avgLuma = computeAverageLuma(data, 32, 24);
+      this.sampleCtx.drawImage(video, 0, 0, 16, 12);
+      const data = this.sampleCtx.getImageData(0, 0, 16, 12).data;
+      this.avgLuma = computeAverageLuma(data, 16, 12);
     } catch {
       // Ignore transient frame read error
     }

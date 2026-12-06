@@ -24,16 +24,16 @@
   Kursor udara presisi di layar memakai ujung jari telunjuk (landmark `#8`), dinormalisasi terhadap lebar/tinggi telapak (`#0` -> `#9`), diredam dengan One-Euro Filter pada `src/math/`, dan aksi klik/drag dipicu oleh *pinch hysteresis* antara ibu jari (`#4`) dan telunjuk (`#8`).
 - [x] **`pinch-canvas/`** - `HandLandmarker` · **Mudah**
   Papan gambar vektor bebas sentuh: garis digambar saat pinch `#4` - `#8` aktif, ketebalan kuas berubah dinamis dari jarak pinch atau kedalaman `z`, pergantian warna/mode menggunakan jumlah jari terangkat, serta tombol ekspor hasil ke PNG.
-- [ ] **`air-theremin/`** - `HandLandmarker` (`numHands: 2`) · **Menengah**
-  Instrumen synthesizer dua tangan berbasis Web Audio API: tangan kanan mengendalikan frekuensi pitch (`y`) dan filter cutoff (`x`), sementara tangan kiri mengatur gain/volume serta modulasi vibrato dari rata-rata bukaan kelima ujung jari (`#4`, `#8`, `#12`, `#16`, `#20`) terhadap pergelangan (`#0`).
+- [x] **`air-theremin/`** - `HandLandmarker` (`numHands: 2`) · **Menengah**
+  Instrumen synthesizer musik neon Web Audio API: posisi horizontal mengendalikan nada pada skala Pentatonik/Synthwave/Mayor, posisi vertikal mengatur filter cutoff & gain, kepalan tangan membisukan suara, serta cubitan atau tangan kedua menambahkan harmoni oktaf/kuint plus visualisasi osiloskop real-time.
 - [ ] **`two-hand-orbit/`** - `HandLandmarker` (`numHands: 2`) · **Menengah**
   Manipulator objek 3D WebGL2 ala CAD: satu tangan pinch menggerakkan rotasi *arcball* (`trackball`), sedangkan dua tangan pinch bersamaan mengontrol skala *zoom* (jarak antar dua titik tengah pinch) dan rotasi *roll* (perubahan sudut garis antar dua tangan).
 - [x] **`finger-drum-pad/`** - `HandLandmarker` · **Menengah**
   Zona pad perkusi virtual melayang di atas feed kamera yang mendeteksi kecepatan turun ujung jari (`dy/dt` + *zero-crossing* ambang batas) agar pukulan terasa responsif dengan umpan balik visual *hit-flash* dan audio latensi rendah.
 - [x] **`hand-ninja/`** : `HandLandmarker` · **Menengah**
   Arena tebasan target neon dua tangan: kecepatan ujung jari telunjuk (`#8`) yang melampaui ambang piksel per detik membelah bola neon terbang menjadi dua bagian dengan bonus kombo dan mode Arcade, Zen, serta Frenzy.
-- [ ] **`gesture-deck/`** - `GestureRecognizer` + `HandLandmarker` · **Mudah**
-  Kontroler presentasi/media tanpa sentuh menggunakan klasifikasi gesture bawaan (`Open_Palm`, `Closed_Fist`, `Thumb_Up`, `Victory`) yang dipadukan dengan deteksi *horizontal swipe* ber-cooldown untuk navigasi slide maju/mundur.
+- [x] **`sibi-alphabet/`** - `HandLandmarker` · **Menengah**
+  Permainan edukasi Bahasa Isyarat Indonesia (SIBI): mengenali 16 bentuk abjad & salam satu tangan lewat kecocokan sudut tulang jari real-time dengan diagram visual 5 jari, mode Belajar Abjad, Eja Kata SIBI, dan Kuis 60 detik.
 
 ---
 

@@ -43,12 +43,15 @@
           </label>
 
           <label class="control-select">
-            <span>Metronom</span>
+            <span>Iringan</span>
             <select id="metronome-bpm" name="metronome-bpm">
-              <option value="0">Mati</option>
-              <option value="90">90 BPM</option>
-              <option value="110">110 BPM</option>
-              <option value="128">128 BPM</option>
+              <option value="funk-108" selected>Funk Groove 108</option>
+              <option value="off">Mati</option>
+              <option value="hiphop-92">Hip-Hop 92</option>
+              <option value="techno-126">Techno Bass 126</option>
+              <option value="metro-90">Metronom 90</option>
+              <option value="metro-110">Metronom 110</option>
+              <option value="metro-128">Metronom 128</option>
             </select>
           </label>
 
@@ -61,6 +64,10 @@
               <option value="normal">Normal</option>
             </select>
           </label>
+
+          <button id="loop-btn" type="button" class="btn-ghost">Loop Beat</button>
+          <button id="snap-btn" type="button" class="btn-ghost">Foto</button>
+          <button id="record-btn" type="button" class="btn-ghost">Rekam</button>
 
           <button id="camera-btn" type="button" class="btn-primary">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

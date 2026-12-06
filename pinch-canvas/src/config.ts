@@ -18,7 +18,7 @@ export type BrushStyle = "neon" | "rainbow" | "star" | "eraser";
 export const PINCH_CONFIG = {
   enterRatio: 0.32, // uncalibrated (thumb-index distance / palm size #0->#9)
   exitRatio: 0.45, // uncalibrated
-  trackingLostResetMs: 240, // uncalibrated grace window against 1-2 frame drops
+  trackingLostResetMs: 280, // uncalibrated grace window against 1-2 frame drops
   maxStrokeJumpPx: 280, // prevents cross-canvas slash if hands swap while allowing fast 15 FPS strokes
   peaceHoldSwitchMs: 560, // hold peace sign to cycle color hands-free
   oneEuroMinCutoff: 1.35, // uncalibrated

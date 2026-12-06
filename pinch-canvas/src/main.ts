@@ -1,23 +1,15 @@
 import { PaintSynth } from "./audio";
 import { describeCameraError, startCamera, stopCamera } from "./camera";
-import {
-  BRUSH_PALETTE,
-  BRUSH_SIZES,
-  MAX_UNDO_STEPS,
-  type BrushStyle,
-} from "./config";
+import { BRUSH_PALETTE, BRUSH_SIZES, MAX_UNDO_STEPS, type BrushStyle } from "./config";
 import { PinchHandEngine } from "./handEngine";
 import { type LightMode } from "./lighting";
 import type { SymmetryMode } from "./math/pinch";
 import type { Point2D } from "./math/projection";
 import {
-  drawSymmetryStroke,
-  exportArtworkPng,
-  renderPinchHud,
-  syncDualCanvases,
-  type HandCursorVisual,
-  type SparkleParticle,
+  drawSymmetryStroke, exportArtworkPng, renderPinchHud, syncDualCanvases,
+  type HandCursorVisual, type SparkleParticle,
 } from "./render/canvasRenderer";
+import { bindStageRecorder } from "./recorder";
 import { HandVisionController } from "./vision";
 
 document.documentElement.classList.add("js");
@@ -33,6 +25,7 @@ const sfxBtn = document.getElementById("sfx-btn") as HTMLButtonElement;
 const undoBtn = document.getElementById("undo-btn") as HTMLButtonElement;
 const clearBtn = document.getElementById("clear-btn") as HTMLButtonElement;
 const exportBtn = document.getElementById("export-btn") as HTMLButtonElement;
+const recordBtn = document.getElementById("record-btn") as HTMLButtonElement | null;
 const cameraBtn = document.getElementById("camera-btn") as HTMLButtonElement;
 const delegatePill = document.getElementById("delegate-pill") as HTMLSpanElement;
 const toastEl = document.getElementById("status-toast") as HTMLDivElement;
@@ -285,18 +278,10 @@ const onKeyDown = (ev: KeyboardEvent) => {
   }
 };
 
-brushStyleSelect.addEventListener("change", () => {
-  brushStyle = brushStyleSelect.value as BrushStyle;
-});
-brushSizeSelect.addEventListener("change", () => {
-  activeSize = Number(brushSizeSelect.value) || BRUSH_SIZES[1];
-});
-symmetrySelect.addEventListener("change", () => {
-  symmetryMode = symmetrySelect.value as SymmetryMode;
-});
-lightSelect?.addEventListener("change", () => {
-  vision?.setLightMode((lightSelect.value as LightMode) || "auto", videoEl);
-});
+brushStyleSelect.addEventListener("change", () => { brushStyle = brushStyleSelect.value as BrushStyle; });
+brushSizeSelect.addEventListener("change", () => { activeSize = Number(brushSizeSelect.value) || BRUSH_SIZES[1]; });
+symmetrySelect.addEventListener("change", () => { symmetryMode = symmetrySelect.value as SymmetryMode; });
+lightSelect?.addEventListener("change", () => { vision?.setLightMode((lightSelect.value as LightMode) || "auto", videoEl); });
 sfxBtn?.addEventListener("click", () => {
   synth.enabled = !synth.enabled;
   if (synth.enabled) synth.unlock();
@@ -315,13 +300,27 @@ clearBtn.addEventListener("click", () => {
   paintCtx.restore();
 });
 exportBtn.addEventListener("click", () => exportArtworkPng(paintCanvas));
+const stageRecorder = bindStageRecorder({
+  button: recordBtn,
+  filePrefix: "fingr-pinch-canvas",
+  video: videoEl,
+  layers: [paintCanvas, hudCanvas],
+  isCameraActive: () => cameraRunning,
+  videoOpacity: 0.78,
+  unlockAudio: () => synth.unlock(),
+  getAudioStream: () => synth.getRecordStream(),
+  onStatus: (msg, isErr) => setToast(msg, isErr),
+});
 cameraBtn.addEventListener("click", () => void handleCameraToggle());
 
-hudCanvas.addEventListener("pointerdown", onPointerDown);
-hudCanvas.addEventListener("pointermove", onPointerMove);
-hudCanvas.addEventListener("pointerup", onPointerUp);
-hudCanvas.addEventListener("pointercancel", onPointerUp);
-hudCanvas.addEventListener("pointerleave", onPointerLeave);
+const pointerEvents = [
+  ["pointerdown", onPointerDown],
+  ["pointermove", onPointerMove],
+  ["pointerup", onPointerUp],
+  ["pointercancel", onPointerUp],
+  ["pointerleave", onPointerLeave],
+] as const;
+for (const [ev, fn] of pointerEvents) hudCanvas.addEventListener(ev, fn as EventListener);
 window.addEventListener("keydown", onKeyDown);
 
 rafId = window.requestAnimationFrame(tick);
@@ -329,11 +328,8 @@ rafId = window.requestAnimationFrame(tick);
 function dispose(): void {
   if (rafId !== null) window.cancelAnimationFrame(rafId);
   rafId = null;
-  hudCanvas.removeEventListener("pointerdown", onPointerDown);
-  hudCanvas.removeEventListener("pointermove", onPointerMove);
-  hudCanvas.removeEventListener("pointerup", onPointerUp);
-  hudCanvas.removeEventListener("pointercancel", onPointerUp);
-  hudCanvas.removeEventListener("pointerleave", onPointerLeave);
+  stageRecorder.dispose();
+  for (const [ev, fn] of pointerEvents) hudCanvas.removeEventListener(ev, fn as EventListener);
   window.removeEventListener("keydown", onKeyDown);
   stopCamera(videoEl, stream);
   stream = null;

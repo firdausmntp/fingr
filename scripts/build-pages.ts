@@ -20,6 +20,8 @@ const EXPERIMENTS = [
   "blink-flappy",
   "pinch-canvas",
   "hand-ninja",
+  "sibi-alphabet",
+  "air-theremin",
 ] as const;
 
 function assertMaxLineCount(dir: string, maxLines: number): void {
@@ -123,7 +125,9 @@ writeFileSync(
 const distStudioJsPath = join(DIST_DIR, "portal", "studio.js");
 writeFileSync(
   distStudioJsPath,
-  readFileSync(distStudioJsPath, "utf8").replace("./attract.js", `./attract.js?v=${ver}`),
+  readFileSync(distStudioJsPath, "utf8")
+    .replace("./arcadeBgm.js", `./arcadeBgm.js?v=${ver}`)
+    .replace("./attract.js", `./attract.js?v=${ver}`),
   "utf8",
 );
 
@@ -131,6 +135,7 @@ const distAttractJsPath = join(DIST_DIR, "portal", "attract.js");
 writeFileSync(
   distAttractJsPath,
   readFileSync(distAttractJsPath, "utf8")
+    .replace("./attractExtra.js", `./attractExtra.js?v=${ver}`)
     .replace("./attractNinja.js", `./attractNinja.js?v=${ver}`)
     .replace("./attractScenes.js", `./attractScenes.js?v=${ver}`),
   "utf8",

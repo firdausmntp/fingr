@@ -1,3 +1,4 @@
+import { renderAttractSibi, renderAttractSynth } from "./attractExtra.js";
 import { renderAttractNinja } from "./attractNinja.js";
 import { renderAttractFlappy, renderAttractFx, renderAttractMandala } from "./attractScenes.js";
 
@@ -28,6 +29,7 @@ export function createAttractPlayer(canvas, coordsEl, onPlayTone) {
   const mandalaColors = ["#C084FC", "#22D3EE", "#F04418", "#34D399"];
   let colorIdx = 0;
   const ninja = { orbs: [], halves: [], blade: [], spawnT: 0.2, score: 0, manualUntil: 0 };
+  const sibi = { idx: 0, lastSwitchMs: performance.now() };
 
   function triggerFxBurst(nx, ny) {
     fx.toggle = (fx.toggle + 1) % 2;
@@ -97,6 +99,12 @@ export function createAttractPlayer(canvas, coordsEl, onPlayTone) {
     } else if (mode === "ninja") {
       ninja.manualUntil = performance.now() + 3200;
       onPlayTone("chime", 720);
+    } else if (mode === "sibi") {
+      sibi.idx = (sibi.idx + 1) % 4;
+      sibi.lastSwitchMs = performance.now();
+      onPlayTone("chime", 780);
+    } else if (mode === "synth") {
+      onPlayTone("chime", 260 + nx * 520);
     }
   });
 
@@ -190,6 +198,10 @@ export function createAttractPlayer(canvas, coordsEl, onPlayTone) {
       renderAttractNinja(ctx, w, h, nowMs, dt, pointer, ninja, reducedMotion.matches, () =>
         onPlayTone("chime", 690),
       );
+    } else if (mode === "sibi") {
+      renderAttractSibi(ctx, w, h, nowMs, sibi);
+    } else if (mode === "synth") {
+      renderAttractSynth(ctx, w, h, nowMs, pointer);
     } else renderAttractMandala(ctx, w, h, dt, trail);
 
     rafId = window.requestAnimationFrame(loop);

@@ -301,21 +301,21 @@ button, input, select { font: inherit; }
   }
   .nav-links[data-open="true"] { display: grid; }
   .nav-link {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: var(--space-xs) var(--space-md);
-    border: var(--rule-bar) solid var(--color-rule);
-    border-radius: var(--radius-card);
-    background: var(--color-paper-2);
-    color: var(--color-ink);
-    text-decoration: none;
+    display: flex; align-items: center; min-height: 38px; padding: var(--space-xs) var(--space-sm);
+    border: var(--rule-bar) solid var(--color-rule); border-radius: var(--radius-card);
+    background: var(--color-paper-2); color: var(--color-ink); text-decoration: none;
   }
+  .btn { min-height: 40px; padding: var(--space-xs) var(--space-md); font-size: var(--text-sm); box-shadow: var(--shadow-btn-sm); }
+  .btn--nav { min-height: 36px; padding: var(--space-2xs) var(--space-sm); font-size: var(--text-xs); }
+  .pause-btn { min-height: 36px; padding: var(--space-2xs) var(--space-sm); }
 }
 
 @media (max-width: 40rem) {
   :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; }
-  .btn--nav { padding: var(--space-xs) var(--space-sm); }
+  .btn--nav { min-height: 32px; padding: var(--space-3xs) var(--space-xs); font-size: var(--text-2xs); }
+  .pause-btn { min-height: 32px; padding: var(--space-3xs) var(--space-xs); font-size: var(--text-2xs); }
+  .hero-actions { gap: var(--space-xs); width: 100%; }
+  .hero-actions .btn { flex: 1 1 auto; min-height: 36px; padding: var(--space-2xs) var(--space-sm); font-size: var(--text-xs); }
   .nav-links { grid-template-columns: minmax(0, 1fr); }
 }
 

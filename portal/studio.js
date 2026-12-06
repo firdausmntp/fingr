@@ -1,10 +1,11 @@
+import { createArcadeBgm } from "./arcadeBgm.js";
 import { createAttractPlayer } from "./attract.js";
 
 const GAMES = [
   {
     id: "fx",
     head: "HAND FX STUDIO.",
-    desc: "Mainkan efek hati kawaii, hujan petir, dan sorot laser disko di belakang siluet tubuh.",
+    desc: "Efek hati kawaii, hujan petir, laser disko, api aura, dan konfeti lewat gestur tangan.",
     cta: "Buka Hand FX",
     href: "./hand-fx/",
     hint: "Klik layar monitor untuk ledakan Love dan petir.",
@@ -41,32 +42,29 @@ const GAMES = [
     href: "./hand-ninja/",
     hint: "Geser kursor cepat melintasi layar monitor untuk menebas target.",
   },
+  {
+    id: "sibi",
+    head: "ISYARAT SIBI.",
+    desc: "Belajar abjad bahasa isyarat SIBI, eja kata, dan kuis 60 detik langsung di kamera.",
+    cta: "Buka Isyarat SIBI",
+    href: "./sibi-alphabet/",
+    hint: "Klik layar monitor untuk mengganti contoh huruf SIBI.",
+  },
+  {
+    id: "synth",
+    head: "AIR SYNTH.",
+    desc: "Mainkan synthesizer musik neon dengan menggeser posisi dan tinggi bukaan tangan.",
+    cta: "Buka Air Synth",
+    href: "./air-theremin/",
+    hint: "Geser kursor di monitor untuk mengubah nada dan gelombang suara.",
+  },
 ];
 
 let soundEnabled = false;
-let audioCtx = null;
+const bgm = createArcadeBgm();
 
 function playTone(kind, freq) {
-  if (!soundEnabled || !window.AudioContext) return;
-  if (!audioCtx) audioCtx = new window.AudioContext();
-  if (audioCtx.state === "suspended") void audioCtx.resume();
-
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const env = audioCtx.createGain();
-  osc.type = kind === "thunder" ? "sawtooth" : kind === "drum" ? "triangle" : "sine";
-  osc.frequency.setValueAtTime(freq, now);
-  if (kind === "drum" || kind === "thunder") {
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.4), now + 0.12);
-  } else {
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.08);
-  }
-  env.gain.setValueAtTime(0.11, now);
-  env.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-  osc.connect(env);
-  env.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + 0.14);
+  bgm.playTone(kind, freq);
 }
 
 const stageTitle = document.getElementById("stage-title");
@@ -115,6 +113,7 @@ function selectSlot(index, updateHero = true) {
   }
 
   attract.setMode(game.id);
+  bgm.setTheme(game.id);
   playTone("chime", 520 + safeIdx * 90);
 }
 
@@ -157,6 +156,7 @@ if (soundBtn) {
     soundBtn.setAttribute("aria-pressed", String(soundEnabled));
     const label = soundBtn.querySelector("span");
     if (label) label.textContent = soundEnabled ? "Suara nyala" : "Suara mati";
+    bgm.setEnabled(soundEnabled);
     if (soundEnabled) playTone("chime", 660);
   });
 }

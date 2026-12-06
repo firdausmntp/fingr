@@ -12,12 +12,19 @@ export interface EnabledFxFlags {
   hearts: boolean;
   rain: boolean;
   disco: boolean;
+  aura?: boolean;
+  confetti?: boolean;
 }
 
 export interface HeartAnchor {
   nx: number;
   ny: number;
   spawnCount: number;
+}
+
+export interface PalmAnchor {
+  nx: number;
+  ny: number;
 }
 
 export interface HandDebugSummary {
@@ -33,12 +40,17 @@ export interface GestureFrameSummary {
   rainPower: 0 | 1 | 2;
   heartPower: 0 | 1 | 2;
   discoPower: 0 | 1 | 2;
+  auraPower: 0 | 1 | 2;
+  confettiPower: 0 | 1 | 2;
   heartAnchors: HeartAnchor[];
+  auraAnchors: PalmAnchor[];
+  confettiAnchors: PalmAnchor[];
   hands: HandDebugSummary[];
 }
 
+const MCPS = [2, 5, 9, 13, 17] as const;
+const PIPS = [3, 6, 10, 14, 18] as const;
 const TIPS = [4, 8, 12, 16, 20] as const;
-const PIPS = [2, 6, 10, 14, 18] as const;
 
 export function dist2D(a: Landmark, b: Landmark): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -51,30 +63,42 @@ export function handSize(lm: readonly Landmark[]): number {
   return dist2D(wrist, middleMcp) + 1e-6;
 }
 
-export function fingersUp(lm: readonly Landmark[]): FingersUpTuple {
+function isFingerExtendedPose(lm: readonly Landmark[], fingerIndex: 1 | 2 | 3 | 4): boolean {
   const wrist = lm[0];
+  const mcp = lm[MCPS[fingerIndex]];
+  const pip = lm[PIPS[fingerIndex]];
+  const tip = lm[TIPS[fingerIndex]];
+  if (!wrist || !pip || !tip) return false;
+  if (!mcp) return dist2D(tip, wrist) > dist2D(pip, wrist);
+
+  const v1x = pip.x - mcp.x;
+  const v1y = pip.y - mcp.y;
+  const v2x = tip.x - pip.x;
+  const v2y = tip.y - pip.y;
+  const l1 = Math.hypot(v1x, v1y);
+  const l2 = Math.hypot(v2x, v2y);
+  if (l1 > 1e-4 && l2 > 1e-4) {
+    const cos = (v1x * v2x + v1y * v2y) / (l1 * l2);
+    if (cos > 0.35 && dist2D(tip, mcp) > dist2D(pip, mcp) * 1.28) return true;
+  }
+  return dist2D(tip, wrist) > dist2D(pip, wrist) * 1.08 && dist2D(tip, mcp) > dist2D(pip, mcp) * 1.15;
+}
+
+export function fingersUp(lm: readonly Landmark[]): FingersUpTuple {
   const thumbTip = lm[4];
   const thumbIp = lm[3];
   const pinkyMcp = lm[17];
-
   const thumbUp =
     thumbTip && thumbIp && pinkyMcp
       ? dist2D(thumbTip, pinkyMcp) > dist2D(thumbIp, pinkyMcp)
       : false;
 
-  const result: boolean[] = [thumbUp];
-  for (let i = 1; i < TIPS.length; i += 1) {
-    const tip = lm[TIPS[i]!];
-    const pip = lm[PIPS[i]!];
-    result.push(Boolean(wrist && tip && pip && dist2D(tip, wrist) > dist2D(pip, wrist)));
-  }
-
   return [
-    Boolean(result[0]),
-    Boolean(result[1]),
-    Boolean(result[2]),
-    Boolean(result[3]),
-    Boolean(result[4]),
+    thumbUp,
+    isFingerExtendedPose(lm, 1),
+    isFingerExtendedPose(lm, 2),
+    isFingerExtendedPose(lm, 3),
+    isFingerExtendedPose(lm, 4),
   ];
 }
 
@@ -83,40 +107,42 @@ export function isThumbDown(lm: readonly Landmark[], up: FingersUpTuple): boolea
   const thumbIp = lm[3];
   const thumbMcp = lm[2];
   const indexMcp = lm[5];
-  const indexTip = lm[8];
-  if (!thumbTip || !thumbIp || !thumbMcp || !indexMcp || !indexTip) return false;
+  if (!thumbTip || !thumbIp || !thumbMcp || !indexMcp) return false;
 
   const size = handSize(lm);
   const othersFolded = !up[1] && !up[2] && !up[3] && !up[4];
-  const pointingDown = thumbTip.y > thumbIp.y && thumbIp.y > thumbMcp.y;
-  const belowKnuckle =
-    thumbTip.y > indexMcp.y + GESTURE_THRESHOLDS.thumbDownBelowKnuckleRatio * size;
-  const vertical =
-    Math.abs(thumbTip.y - thumbMcp.y) > Math.abs(thumbTip.x - thumbMcp.x);
-  const notTouchingIndex =
-    dist2D(thumbTip, indexTip) > GESTURE_THRESHOLDS.thumbIndexMinSepRatio * size;
+  const pointingDown = thumbTip.y > thumbIp.y && thumbIp.y >= thumbMcp.y;
+  const belowKnuckle = thumbTip.y > indexMcp.y + GESTURE_THRESHOLDS.thumbDownBelowKnuckleRatio * size;
+  const verticalBias = Math.abs(thumbTip.y - thumbMcp.y) > Math.abs(thumbTip.x - thumbMcp.x) * 0.72;
 
-  return othersFolded && pointingDown && belowKnuckle && vertical && notTouchingIndex;
+  return othersFolded && pointingDown && belowKnuckle && verticalBias;
 }
 
 export function isFingerHeart(lm: readonly Landmark[], up: FingersUpTuple): boolean {
   const thumbTip = lm[4];
   const indexTip = lm[8];
   if (!thumbTip || !indexTip) return false;
-
-  const close =
-    dist2D(thumbTip, indexTip) <
-    GESTURE_THRESHOLDS.fingerHeartMaxRatio * handSize(lm);
-  return close && !up[2] && !up[3] && !up[4];
+  const close = dist2D(thumbTip, indexTip) < GESTURE_THRESHOLDS.fingerHeartMaxRatio * handSize(lm);
+  return close && !up[3] && !up[4];
 }
 
 export function isRock(up: FingersUpTuple): boolean {
   return up[1] && up[4] && !up[2] && !up[3];
 }
 
-export function twoHandHeart(
-  hands: readonly (readonly Landmark[])[],
-): { nx: number; ny: number } | null {
+export function isOpenPalmAura(up: FingersUpTuple): boolean {
+  return up[0] && up[1] && up[2] && up[3] && up[4];
+}
+
+export function isVictoryConfetti(lm: readonly Landmark[], up: FingersUpTuple): boolean {
+  const iTip = lm[8];
+  const mTip = lm[12];
+  if (!iTip || !mTip) return false;
+  const spreadOk = dist2D(iTip, mTip) > GESTURE_THRESHOLDS.victorySpreadMinRatio * handSize(lm);
+  return up[1] && up[2] && !up[3] && !up[4] && spreadOk;
+}
+
+export function twoHandHeart(hands: readonly (readonly Landmark[])[]): { nx: number; ny: number } | null {
   const a = hands[0];
   const b = hands[1];
   if (!a || !b) return null;
@@ -147,8 +173,12 @@ export function evaluateHandGestures(
   let rainCount = 0;
   let heartCount = 0;
   let discoCount = 0;
+  let auraCount = 0;
+  let confettiCount = 0;
 
   const heartAnchors: HeartAnchor[] = [];
+  const auraAnchors: PalmAnchor[] = [];
+  const confettiAnchors: PalmAnchor[] = [];
   const summaries: HandDebugSummary[] = [];
 
   const twoHandCenter = enabled.hearts ? twoHandHeart(hands) : null;
@@ -166,6 +196,7 @@ export function evaluateHandGestures(
       }
     }
 
+    const palm = lm[9] ?? lm[0] ?? { x: 0.5, y: 0.5 };
     let gestureLabel = "";
     if (twoHandCenter && enabled.hearts) {
       heartCount += 1;
@@ -174,13 +205,7 @@ export function evaluateHandGestures(
       heartCount += 1;
       const t4 = lm[4];
       const t8 = lm[8];
-      if (t4 && t8) {
-        heartAnchors.push({
-          nx: (t4.x + t8.x) * 0.5,
-          ny: (t4.y + t8.y) * 0.5,
-          spawnCount: 2,
-        });
-      }
+      if (t4 && t8) heartAnchors.push({ nx: (t4.x + t8.x) * 0.5, ny: (t4.y + t8.y) * 0.5, spawnCount: 2 });
       gestureLabel = "Love";
     } else if (enabled.rain && isThumbDown(lm, up)) {
       rainCount += 1;
@@ -188,10 +213,19 @@ export function evaluateHandGestures(
     } else if (enabled.disco && isRock(up)) {
       discoCount += 1;
       gestureLabel = "Metal";
+    } else if (enabled.aura && isOpenPalmAura(up)) {
+      auraCount += 1;
+      auraAnchors.push({ nx: palm.x, ny: palm.y });
+      gestureLabel = "Api Aura";
+    } else if (enabled.confetti && isVictoryConfetti(lm, up)) {
+      confettiCount += 1;
+      const t8 = lm[8] ?? palm;
+      const t12 = lm[12] ?? palm;
+      confettiAnchors.push({ nx: (t8.x + t12.x) * 0.5, ny: (t8.y + t12.y) * 0.5 });
+      gestureLabel = "Konfeti";
     }
 
     const rawSide = handedness[i];
-    // Raw webcam frame (not mirrored before MediaPipe): user's anatomical Left appears flipped on selfie view
     const sideLabel: "Kiri" | "Kanan" = rawSide === "Left" ? "Kanan" : "Kiri";
     const wrist = lm[0] ?? { x: 0.5, y: 0.5 };
 
@@ -206,18 +240,18 @@ export function evaluateHandGestures(
   }
 
   if (twoHandCenter) {
-    heartAnchors.push({
-      nx: twoHandCenter.nx,
-      ny: twoHandCenter.ny,
-      spawnCount: 4,
-    });
+    heartAnchors.push({ nx: twoHandCenter.nx, ny: twoHandCenter.ny, spawnCount: 4 });
   }
 
   return {
     rainPower: Math.min(2, rainCount) as 0 | 1 | 2,
     heartPower: Math.min(2, heartCount) as 0 | 1 | 2,
     discoPower: Math.min(2, discoCount) as 0 | 1 | 2,
+    auraPower: Math.min(2, auraCount) as 0 | 1 | 2,
+    confettiPower: Math.min(2, confettiCount) as 0 | 1 | 2,
     heartAnchors,
+    auraAnchors,
+    confettiAnchors,
     hands: summaries,
   };
 }

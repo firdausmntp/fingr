@@ -1,7 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import pkg from "../../package.json";
+import { DrumBeatLooper, wrapLoopOffset } from "../audio/beatLooper";
 import { DRUM_PADS, MEDIAPIPE_VERSION, STRIKE_PHYSICS } from "../config";
 import { computeAverageLuma, resolveLightingProfile } from "../lighting";
+import { computeEvenDimensions, pickRecorderMime } from "../recorder";
 import {
   computePadPixelRects,
   createStickState,
@@ -165,5 +167,63 @@ describe("low-light camera enhancer math", () => {
     expect(resolveLightingProfile("auto", darkLuma).badge).toBe("Auto Malam");
     expect(resolveLightingProfile("auto", brightLuma).needsBoost).toBe(false);
     expect(resolveLightingProfile("night", brightLuma).needsBoost).toBe(true);
+  });
+});
+
+describe("recorder helpers & DrumBeatLooper", () => {
+  it("computes bounded even video dimensions for encoder compatibility", () => {
+    expect(computeEvenDimensions(1921, 1081, 1280)).toEqual({ width: 1280, height: 720 });
+    expect(computeEvenDimensions(401, 299, 1280)).toEqual({ width: 400, height: 298 });
+    expect(computeEvenDimensions(0, -10, 1280)).toEqual({ width: 1280, height: 720 });
+  });
+
+  it("prefers explicit AAC mp4 and opus webm before bare silent-risk video/mp4", () => {
+    const explicitMp4 = pickRecorderMime(
+      true,
+      (m) => m === "video/mp4;codecs=avc1.42E01E,mp4a.40.2" || m === "video/webm;codecs=vp9,opus",
+    );
+    expect(explicitMp4).toEqual({ mimeType: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4" });
+
+    const chromiumFallback = pickRecorderMime(true, (m) => m === "video/mp4" || m === "video/webm;codecs=vp9,opus");
+    expect(chromiumFallback).toEqual({ mimeType: "video/webm;codecs=vp9,opus", ext: "webm" });
+
+    const webmOnly = pickRecorderMime(false, (m) => m === "video/webm;codecs=vp9");
+    expect(webmOnly).toEqual({ mimeType: "video/webm;codecs=vp9", ext: "webm" });
+
+    expect(pickRecorderMime(true, () => false)).toEqual({ mimeType: "", ext: "webm" });
+  });
+
+  it("records, loops across cycles, overdubs, and clears hits in DrumBeatLooper", () => {
+    expect(wrapLoopOffset(1250, 1000)).toBe(250);
+    expect(wrapLoopOffset(-100, 1000)).toBe(900);
+
+    const looper = new DrumBeatLooper();
+    expect(looper.getState()).toBe("idle");
+    expect(looper.toggle(1000)).toBe("recording");
+
+    looper.recordHit("kick", 0.9, 1100);
+    looper.recordHit("snare", 0.85, 1600);
+    expect(looper.toggle(2000)).toBe("playing");
+    expect(looper.getLoopLengthMs()).toBe(1000);
+    expect(looper.getHitCount()).toBe(2);
+
+    const fired: string[] = [];
+    const onHit = (v: string) => fired.push(v);
+
+    looper.tick(2090, onHit);
+    expect(fired).toEqual([]);
+    looper.tick(2150, onHit);
+    expect(fired).toEqual(["kick"]);
+    looper.tick(2650, onHit);
+    expect(fired).toEqual(["kick", "snare"]);
+    looper.tick(3120, onHit);
+    expect(fired).toEqual(["kick", "snare", "kick"]);
+
+    // Overdubbing an extra hit while playing increases hit count
+    looper.recordHit("crash", 0.8, 3400);
+    expect(looper.getHitCount()).toBe(3);
+
+    expect(looper.toggle(3450)).toBe("idle");
+    expect(looper.getHitCount()).toBe(0);
   });
 });

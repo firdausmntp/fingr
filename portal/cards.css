@@ -329,4 +329,9 @@
     gap: var(--space-sm);
   }
   .cart-action { justify-content: flex-start; }
+  .cart-go { min-height: 36px; padding: var(--space-2xs) var(--space-sm); font-size: var(--text-xs); }
+}
+
+@media (max-width: 40rem) {
+  .cart-go { min-height: 34px; padding: var(--space-3xs) var(--space-sm); font-size: var(--text-2xs); }
 }

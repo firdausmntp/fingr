@@ -12,23 +12,24 @@ export const CAMERA_IDEAL_WIDTH = 1280;
 export const CAMERA_IDEAL_HEIGHT = 720;
 export const MAX_HANDS = 2;
 
-export const MIN_HAND_DETECTION_CONFIDENCE = 0.5; // uncalibrated
-export const MIN_HAND_PRESENCE_CONFIDENCE = 0.5; // uncalibrated
-export const MIN_TRACKING_CONFIDENCE = 0.5; // uncalibrated
+export const MIN_HAND_DETECTION_CONFIDENCE = 0.36; // uncalibrated
+export const MIN_HAND_PRESENCE_CONFIDENCE = 0.36; // uncalibrated
+export const MIN_TRACKING_CONFIDENCE = 0.36; // uncalibrated
 
-export type FxMode = "auto" | "hearts" | "rain" | "disco";
+export type FxMode = "auto" | "hearts" | "rain" | "disco" | "aura" | "confetti";
 
 export const FX_TIMING = {
-  holdTimeMs: 120, // uncalibrated
+  holdTimeMs: 450, // uncalibrated
+  skeletonGraceMs: 260,
   heartSpawnEveryFrames: 2, // uncalibrated
   heartMaxParticles: 70,
 } as const;
 
 export const GESTURE_THRESHOLDS = {
-  fingerHeartMaxRatio: 0.45, // uncalibrated
-  twoHandHeartMaxRatio: 0.8, // uncalibrated
-  thumbDownBelowKnuckleRatio: 0.35, // uncalibrated
-  thumbIndexMinSepRatio: 0.5, // uncalibrated
+  fingerHeartMaxRatio: 0.52, // uncalibrated
+  twoHandHeartMaxRatio: 0.85, // uncalibrated
+  thumbDownBelowKnuckleRatio: 0.18, // uncalibrated
+  victorySpreadMinRatio: 0.28, // uncalibrated
 } as const;
 
 export const FINGER_NAMES = [

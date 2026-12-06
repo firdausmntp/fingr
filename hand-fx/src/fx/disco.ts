@@ -101,6 +101,7 @@ export class DiscoEffect {
     w: number,
     h: number,
     hueDeg: number,
+    videoFilterCss: string,
   ): void {
     if (video.videoWidth <= 0 || video.videoHeight <= 0) return;
     this.ensureBuffers(w, h, mask.width, mask.height);
@@ -148,10 +149,12 @@ export class DiscoEffect {
     pCtx.save();
     pCtx.globalCompositeOperation = "source-over";
     pCtx.clearRect(0, 0, pw, ph);
+    pCtx.filter = videoFilterCss !== "none" && videoFilterCss ? videoFilterCss : "none";
     // Mirror horizontally to align with CSS scaleX(-1) stage video
     pCtx.translate(pw, 0);
     pCtx.scale(-1, 1);
     pCtx.drawImage(video, tl.x, tl.y, dw, dh);
+    pCtx.filter = "none";
     pCtx.fillStyle = `hsla(${Math.round(hueDeg % 360)}, 95%, 60%, 0.16)`;
     pCtx.fillRect(0, 0, pw, ph);
 
@@ -175,6 +178,7 @@ export class DiscoEffect {
     dtFactor: number,
     video: HTMLVideoElement | null,
     mask: PersonMaskFrame | null,
+    videoFilterCss = "none",
   ): void {
     this.intensity += ((active ? 1 : 0) - this.intensity) * Math.min(1, 0.15 * dtFactor);
     const I = this.intensity;
@@ -239,7 +243,7 @@ export class DiscoEffect {
     ctx.restore();
 
     if (video && mask) {
-      this.drawSegmentedPersonInFront(ctx, video, mask, w, h, t * 90);
+      this.drawSegmentedPersonInFront(ctx, video, mask, w, h, t * 90, videoFilterCss);
     }
   }
 

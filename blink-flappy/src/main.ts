@@ -14,6 +14,7 @@ import {
 import { extractExpressionScore, HysteresisGate } from "./math/triggerGate";
 import { renderGameFrame, syncGameCanvas } from "./render/gameRenderer";
 import { type LightMode } from "./lighting";
+import { bindStageRecorder } from "./recorder";
 import { FaceVisionController } from "./vision";
 
 const canvasEl = document.getElementById("game-canvas") as HTMLCanvasElement;
@@ -21,6 +22,7 @@ const videoEl = document.getElementById("webcam") as HTMLVideoElement;
 const pipWrap = document.getElementById("pip-wrap") as HTMLDivElement;
 const cameraBtn = document.getElementById("camera-btn") as HTMLButtonElement;
 const muteBtn = document.getElementById("mute-btn") as HTMLButtonElement;
+const recordBtn = document.getElementById("record-btn") as HTMLButtonElement | null;
 const delegatePill = document.getElementById("delegate-pill") as HTMLSpanElement;
 const bestPill = document.getElementById("best-pill") as HTMLSpanElement;
 const exprModeSelect = document.getElementById("expr-mode") as HTMLSelectElement;
@@ -122,6 +124,7 @@ function tick(nowMs: number): void {
 
   const stepped = stepGame(gameState, dtSec);
   gameState = stepped.state;
+  sound.setBgmPlaying(gameState.phase !== "gameover" || stageRecorder.isRecording());
 
   if (stepped.scored) {
     sound.playScore();
@@ -221,6 +224,22 @@ const onKeyDown = (ev: KeyboardEvent) => {
   }
 };
 
+const stageRecorder = bindStageRecorder({
+  button: recordBtn,
+  snapButton: document.getElementById("snap-btn") as HTMLButtonElement | null,
+  filePrefix: "fingr-blink-flappy",
+  video: videoEl,
+  layers: [canvasEl],
+  isCameraActive: () => cameraRunning,
+  pipVideo: () => cameraRunning && togglePipEl.checked,
+  unlockAudio: () => sound.unlock(),
+  getAudioStream: () => sound.getRecordStream(),
+  onStatus: (msg, isErr) => {
+    statusMsgEl.textContent = msg;
+    statusMsgEl.classList.toggle("error", Boolean(isErr));
+  },
+});
+
 cameraBtn.addEventListener("click", () => {
   void handleCameraToggle();
 });
@@ -228,6 +247,7 @@ cameraBtn.addEventListener("click", () => {
 muteBtn.addEventListener("click", () => {
   sound.muted = !sound.muted;
   setBtnLabel(muteBtn, sound.muted ? "Suara: Mati" : "Suara: Nyala");
+  sound.setBgmPlaying(gameState.phase !== "gameover" || stageRecorder.isRecording());
 });
 
 exprModeSelect.addEventListener("change", () => {
@@ -259,6 +279,7 @@ function dispose(): void {
     window.cancelAnimationFrame(rafId);
     rafId = null;
   }
+  stageRecorder.dispose();
   canvasEl.removeEventListener("pointerdown", onCanvasPointerDown);
   window.removeEventListener("keydown", onKeyDown);
   stopCamera(videoEl, stream);
