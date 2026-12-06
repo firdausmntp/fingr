@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Finger Drum Pad: enam pad perkusi udara dan sintetis Web Audio karya Firdaus Satrio Utomo."
+    />
+    <title>Finger Drum Pad oleh Firdaus Satrio Utomo</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <a class="back-link" href="../" aria-label="Kembali ke studio fingr">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Studio</span>
+          </a>
+          <div class="title-stack">
+            <h1>Finger Drum Pad</h1>
+            <p class="subtitle">Karya Firdaus Satrio Utomo</p>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="status-pills">
+            <span id="delegate-pill" class="pill pill-muted" role="status">Standby</span>
+            <span id="fps-pill" class="pill pill-mono">0 FPS</span>
+          </div>
+
+          <label class="control-select">
+            <span>Stik</span>
+            <select id="stick-mode" name="stick-mode">
+              <option value="2">2 Stik (Telunjuk)</option>
+              <option value="4">4 Stik (Telunjuk + Tengah)</option>
+            </select>
+          </label>
+
+          <label class="control-select">
+            <span>Metronom</span>
+            <select id="metronome-bpm" name="metronome-bpm">
+              <option value="0">Mati</option>
+              <option value="90">90 BPM</option>
+              <option value="110">110 BPM</option>
+              <option value="128">128 BPM</option>
+            </select>
+          </label>
+
+          <label class="control-select">
+            <span>Cahaya</span>
+            <select id="light-mode" name="light-mode">
+              <option value="auto">Auto</option>
+              <option value="boost">Terang</option>
+              <option value="night">Malam</option>
+              <option value="normal">Normal</option>
+            </select>
+          </label>
+
+          <button id="camera-btn" type="button" class="btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <span class="btn-label">Mulai Kamera</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="stage-wrap">
+        <video id="webcam" class="stage-video" autoplay playsinline muted poster="../assets/favicon.svg"></video>
+        <canvas id="overlay" class="stage-canvas" aria-label="Enam pad perkusi virtual"></canvas>
+
+        <div id="banner" class="stage-banner" role="status">
+          <strong>Mode Standby, Siap Dimainkan</strong>
+          <span>Klik pad di layar atau tekan tombol <code>D</code> <code>F</code> <code>L</code> <code>J</code> <code>Space</code> <code>K</code>. Tekan <b>Mulai Kamera</b> untuk bermain di udara.</span>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

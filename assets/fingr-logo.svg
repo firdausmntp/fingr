@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 256" width="784" height="256" role="img" aria-labelledby="title">
+  <title id="title">fingr logo</title>
+  <g id="symbol">
+    <path fill="#0F172A" d="M 54 204 V 96 A 64 64 0 0 1 118 32 A 22 22 0 0 1 118 76 A 20 20 0 0 0 98 96 V 204 A 22 22 0 0 1 54 204 Z"/>
+    <path fill="#0F172A" d="M 138 116 H 160 A 22 22 0 0 1 160 160 H 138 A 22 22 0 0 1 138 116 Z"/>
+    <circle cx="182" cy="54" r="24" fill="#F04418"/>
+  </g>
+  <g id="wordmark" fill="#0F172A">
+    <path d="M 280 192 V 112 H 264 V 88 H 280 V 84 A 44 44 0 0 1 324 40 H 340 V 66 H 324 A 18 18 0 0 0 306 84 V 88 H 332 V 112 H 306 V 192 Z"/>
+    <path d="M 356 88 H 382 V 192 H 356 Z"/>
+    <circle cx="369" cy="56" r="15"/>
+    <path d="M 412 192 V 88 H 438 V 92.76 A 46 46 0 0 1 508 132 V 192 H 482 V 132 A 22 22 0 0 0 438 132 V 192 Z"/>
+    <path fill-rule="evenodd" d="M 608 88 H 634 V 188 A 50 50 0 0 1 584 238 H 552 V 212 H 584 A 24 24 0 0 0 608 188 V 183.03 A 52 52 0 1 1 608 92.97 Z M 582 112 A 26 26 0 1 0 582 164 A 26 26 0 1 0 582 112 Z"/>
+    <path d="M 664 192 V 88 H 690 V 94.05 A 46 46 0 0 1 716 86 H 730 V 110 H 716 A 26 26 0 0 0 690 136 V 192 Z"/>
+  </g>
+</svg>

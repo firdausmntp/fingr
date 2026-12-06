@@ -1,0 +1,8 @@
+<svg fill="#000000" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title"><title>fingr logo</title>
+  <title id="title">fingr symbol</title>
+  <g id="symbol">
+    <path fill="#000000" d="M 54 204 V 96 A 64 64 0 0 1 118 32 A 22 22 0 0 1 118 76 A 20 20 0 0 0 98 96 V 204 A 22 22 0 0 1 54 204 Z"/>
+    <path fill="#000000" d="M 138 116 H 160 A 22 22 0 0 1 160 160 H 138 A 22 22 0 0 1 138 116 Z"/>
+    <circle cx="182" cy="54" r="24" fill="#000000"/>
+  </g>
+</svg>

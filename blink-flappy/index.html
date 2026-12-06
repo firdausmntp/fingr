@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Blink Flappy: gim arcade ekspresi wajah FaceLandmarker karya Firdaus Satrio Utomo."
+    />
+    <title>Blink Flappy oleh Firdaus Satrio Utomo</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <a class="back-link" href="../" aria-label="Kembali ke studio fingr">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Studio</span>
+          </a>
+          <div class="title-stack">
+            <h1>Blink Flappy</h1>
+            <p class="subtitle">Karya Firdaus Satrio Utomo</p>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <span id="delegate-pill" class="pill pill-muted" role="status">Standby</span>
+          <span id="best-pill" class="pill pill-mono">Best: 0</span>
+          <button id="mute-btn" type="button" class="btn-ghost">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <span class="btn-label">Suara: Nyala</span>
+          </button>
+          <button id="camera-btn" type="button" class="btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <span class="btn-label">Aktifkan Kamera</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="game-panel" aria-label="Layar permainan Blink Flappy">
+          <canvas id="game-canvas" class="game-canvas" aria-label="Kanvas permainan Blink Flappy"></canvas>
+          <div id="pip-wrap" class="pip-wrap hidden">
+            <video id="webcam" class="pip-video" autoplay playsinline muted poster="../assets/favicon.svg"></video>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div class="card">
+            <h2>Kalibrasi ekspresi</h2>
+            <label class="field">
+              <span>Mode pemicu lompat</span>
+              <select id="expr-mode" name="expr-mode">
+                <option value="mouth_brow">Buka mulut atau angkat alis</option>
+                <option value="blink">Kedip mata</option>
+                <option value="any">Semua ekspresi</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Ambang sensitivitas: <strong id="thresh-val" class="mono">0.38</strong></span>
+              <input id="thresh-slider" name="thresh-slider" type="range" min="0.20" max="0.65" step="0.02" value="0.38" />
+            </label>
+
+            <div class="meter-box">
+              <div class="meter-header">
+                <span>Sinyal ekspresi langsung</span>
+                <span id="score-val" class="mono">0.00</span>
+              </div>
+              <div class="meter-track">
+                <div id="meter-fill" class="meter-fill"></div>
+                <div id="meter-marker" class="meter-marker"></div>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Mode cahaya kamera</span>
+              <select id="light-mode" name="light-mode">
+                <option value="auto">Auto (Deteksi Gelap)</option>
+                <option value="boost">Terang (+42%)</option>
+                <option value="night">Malam (+85%)</option>
+                <option value="normal">Normal</option>
+              </select>
+            </label>
+
+            <label class="checkbox-row">
+              <input id="toggle-pip" name="toggle-pip" type="checkbox" checked />
+              <span>Tampilkan pratinjau kamera kecil</span>
+            </label>
+          </div>
+
+          <div class="card">
+            <h2>Cara bermain</h2>
+            <ul class="tips-list">
+              <li>Klik area permainan atau tekan <code>Space</code> kapan saja untuk terbang</li>
+              <li>Saat kamera menyala, gerakkan ekspresi melewati garis ambang hijau</li>
+              <li>Sesuaikan penggeser sensitivitas bila lompatan terlalu rapat atau jarang</li>
+            </ul>
+            <p id="status-msg" class="status-msg" role="status">
+              Mode papan ketik dan tetikus aktif. Nyalakan kamera bila ingin kendali ekspresi wajah.
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

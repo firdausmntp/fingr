@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="fingr adalah studio eksperimen game gerak kamera dan papan ketik di peramban karya Firdaus Satrio Utomo."
+    />
+    <title>fingr Studio oleh Firdaus Satrio Utomo</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="icon" href="./assets/favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="./portal/studio.css" />
+    <link rel="stylesheet" href="./portal/cards.css" />
+    <script>document.documentElement.classList.add("js");</script>
+  </head>
+  <body data-game="fx">
+    <header class="site-nav">
+      <div class="container nav-inner">
+        <a class="brand-link" href="./" aria-label="Beranda fingr">
+          <img src="./assets/fingr-symbol-white.svg" alt="" width="28" height="28" />
+          <span class="wordmark">FINGR</span>
+        </a>
+
+        <div class="nav-utilities">
+          <button id="sound-toggle" type="button" class="btn btn--nav" aria-pressed="false">
+            <svg class="icon icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+            <svg class="icon icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <span>Suara mati</span>
+          </button>
+
+          <button
+            id="nav-toggle"
+            type="button"
+            class="btn btn--nav nav-toggle"
+            aria-expanded="false"
+            aria-controls="nav-menu"
+            aria-label="Buka menu navigasi"
+          >
+            <svg class="icon icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+            <span>Menu</span>
+          </button>
+        </div>
+
+        <nav id="nav-menu" class="nav-links" aria-label="Navigasi studio">
+          <a class="nav-link" href="#tentang">Apa itu fingr</a>
+          <a class="nav-link" href="#mesin">Lima mesin</a>
+          <a class="nav-link" href="#duel">Input ganda</a>
+          <a class="nav-link" href="#tanya">Tanya jawab</a>
+        </nav>
+      </div>
+      <div class="scroll-rail" aria-hidden="true">
+        <div class="scroll-rail-fill"></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-stage">
+        <div class="container hero-grid">
+          <div id="stage-copy" class="hero-copy">
+            <h1 id="stage-title">LIMA GAME GERAK.</h1>
+            <p id="stage-desc" class="lead">
+              Mainkan efek tangan, drum udara, ekspresi wajah, kanvas, dan pedang jari.
+            </p>
+            <div class="hero-actions">
+              <a id="stage-cta" class="btn" href="./hand-fx/">Buka Hand FX</a>
+              <a class="btn btn--secondary" href="#tentang">Apa itu fingr</a>
+            </div>
+          </div>
+
+          <div class="screen-well crt" data-kind="product">
+            <canvas id="studio-preview" class="oled-screen" aria-label="Layar simulasi lima game interaktif"></canvas>
+            <div class="screen-bar">
+              <span id="screen-hint">Klik layar monitor untuk ledakan Love dan petir.</span>
+              <div class="screen-controls">
+                <span id="preview-coords" class="coords-readout">0.50 / 0.50</span>
+                <button id="pause-preview" type="button" class="pause-btn" aria-pressed="false">Jeda layar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tentang" class="section-about crt">
+        <div class="container">
+          <div class="section-head-split" data-reveal>
+            <h2>Apa itu fingr?</h2>
+            <p class="lead">
+              Studio eksperimen visi komputer di peramban yang mengubah kamera biasa menjadi konsol gerak.
+            </p>
+          </div>
+
+          <div class="about-bento">
+            <article class="about-tile about-tile--wide about-tile--ember" data-reveal style="--i: 0">
+              <h3>Mainan kamera di tab peramban</h3>
+              <p>
+                Ruang interaktif karya Firdaus Satrio Utomo yang membaca jari, siluet tubuh, dan wajah untuk memicu visual serta suara.
+              </p>
+            </article>
+
+            <article class="about-tile about-tile--narrow about-tile--acid" data-reveal style="--i: 1">
+              <h3>Tanpa instalasi dan tanpa akun</h3>
+              <p>
+                Tanpa memasang aplikasi, sensor khusus, atau mendaftar. Buka tautan dan mainkan di laptop maupun ponsel.
+              </p>
+            </article>
+
+            <article class="about-tile about-tile--narrow about-tile--acid" data-reveal style="--i: 2">
+              <h3>Jalan walau kamera mati</h3>
+              <p>
+                Belum ingin menyalakan webcam? Seluruh mesin hidup lewat klik tetikus, layar sentuh, dan papan ketik.
+              </p>
+            </article>
+
+            <article class="about-tile about-tile--wide about-tile--ember" data-reveal style="--i: 3">
+              <h3>Privasi lokal WebAssembly</h3>
+              <p>
+                MediaPipe Tasks Vision dan sintetis Web Audio berjalan di memori perangkat Anda tanpa mengirim video keluar.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="mesin" class="section-lineup">
+        <div class="container">
+          <div class="section-head-split" data-reveal>
+            <h2>Pilih satu mesin untuk dimainkan.</h2>
+            <p class="lead">
+              Klik baris untuk mengganti simulasi monitor, atau masuk ke ruang mainnya.
+            </p>
+          </div>
+
+          <div id="cartridge-dock" class="cartridge-rail" role="list">
+            <div class="cart-slot active" data-cabinet="0" data-reveal style="--i: 0" role="listitem" tabindex="0">
+              <span class="figure">01</span>
+              <h3>Hand FX Studio</h3>
+              <p class="cart-desc">Hati kawaii, hujan petir, dan sorot laser disko di belakang siluet tubuh.</p>
+              <div class="cart-action">
+                <a class="cart-go" href="./hand-fx/">Buka Hand FX</a>
+              </div>
+            </div>
+
+            <div class="cart-slot" data-cabinet="1" data-reveal style="--i: 1" role="listitem" tabindex="0">
+              <span class="figure">02</span>
+              <h3>Finger Drum Pad</h3>
+              <p class="cart-desc">Enam pad perkusi udara yang membaca ayunan jari lengkap dengan metronom.</p>
+              <div class="cart-action">
+                <a class="cart-go" href="./finger-drum-pad/">Buka Drum Pad</a>
+              </div>
+            </div>
+
+            <div class="cart-slot" data-cabinet="2" data-reveal style="--i: 2" role="listitem" tabindex="0">
+              <span class="figure">03</span>
+              <h3>Blink Flappy</h3>
+              <p class="cart-desc">Terbang melewati rintangan lewat kedipan mata, bukaan mulut, atau alis.</p>
+              <div class="cart-action">
+                <a class="cart-go" href="./blink-flappy/">Buka Flappy</a>
+              </div>
+            </div>
+
+            <div class="cart-slot" data-cabinet="3" data-reveal style="--i: 3" role="listitem" tabindex="0">
+              <span class="figure">04</span>
+              <h3>Pinch Canvas</h3>
+              <p class="cart-desc">Lukis garis neon, pelangi, dan bintang dengan cubitan jari simetri mandala.</p>
+              <div class="cart-action">
+                <a class="cart-go" href="./pinch-canvas/">Buka Canvas</a>
+              </div>
+            </div>
+
+            <div class="cart-slot" data-cabinet="4" data-reveal style="--i: 4" role="listitem" tabindex="0">
+              <span class="figure">05</span>
+              <h3>Hand Blade</h3>
+              <p class="cart-desc">Tebas target neon terbang memakai ayunan jari cepat dan hindari ranjau.</p>
+              <div class="cart-action">
+                <a class="cart-go" href="./hand-ninja/">Buka Hand Blade</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="duel" class="section-duel">
+        <div class="container">
+          <div class="section-head-split" data-reveal>
+            <h2>Dua cara menggerakkan layar.</h2>
+            <p class="lead">
+              Setiap kabinet siap dimainkan lewat kamera maupun tetikus dan papan ketik.
+            </p>
+          </div>
+
+          <div class="duel-grid">
+            <article class="duel-well duel-well--ember crt" data-reveal style="--i: 0">
+              <h3>Mode kamera langsung</h3>
+              <dl class="duel-list">
+                <div class="duel-row">
+                  <dt>Persiapan</dt>
+                  <dd>Izinkan kamera saat masuk ruang main</dd>
+                </div>
+                <div class="duel-row">
+                  <dt>Kendali</dt>
+                  <dd>Jari tangan, siluet, dan ekspresi wajah</dd>
+                </div>
+                <div class="duel-row">
+                  <dt>Mesin</dt>
+                  <dd>MediaPipe lokal pada GPU atau CPU</dd>
+                </div>
+                <div class="duel-row">
+                  <dt>Audio</dt>
+                  <dd>Sintetis Web Audio mengikuti gestur</dd>
+                </div>
+              </dl>
+            </article>
+
+            <article class="duel-well duel-well--acid crt" data-reveal style="--i: 1">
+              <h3>Mode papan ketik dan sentuh</h3>
+              <dl class="duel-list">
+                <div class="duel-row">
+                  <dt>Persiapan</dt>
+                  <dd>Langsung jalan begitu halaman terbuka</dd>
+                </div>
+                <div class="duel-row">
+                  <dt>Kendali</dt>
+                  <dd>Klik tetikus, layar sentuh, dan papan ketik</dd>
+                </div>
+                <div class="duel-row">
+                  <dt>Mesin</dt>
+                  <dd>Kanvas dua dimensi halus layar penuh</dd>
+                </div>
+                <div class="duel-row">
+                  <dt>Audio</dt>
+                  <dd>Ketukan drum, petir, dan lompatan jernih</dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="tanya" class="section-faq crt">
+        <div class="container faq-layout">
+          <div class="faq-intro" data-reveal>
+            <h2>Tanya jawab singkat.</h2>
+            <p class="lead">
+              Detail teknis sebelum Anda menyalakan kamera.
+            </p>
+            <a class="btn btn--secondary" href="./finger-drum-pad/">Coba Finger Drum Pad</a>
+          </div>
+
+          <dl class="faq-rows">
+            <div class="faq-item" data-reveal style="--i: 0">
+              <dt>Perangkat apa yang didukung?</dt>
+              <dd>Laptop, komputer meja, dan ponsel dengan peramban modern berdukungan WebAssembly serta WebGL.</dd>
+            </div>
+            <div class="faq-item" data-reveal style="--i: 1">
+              <dt>Apakah rekaman kamera dikirim keluar?</dt>
+              <dd>Tidak. Setiap bingkai diolah lokal di tab Anda lalu dibuang setelah digambar.</dd>
+            </div>
+            <div class="faq-item" data-reveal style="--i: 2">
+              <dt>Bagaimana bila akselerasi GPU gagal?</dt>
+              <dd>Mesin otomatis berpindah ke mode CPU dan menampilkan status aktifnya di bar atas.</dd>
+            </div>
+            <div class="faq-item" data-reveal style="--i: 3">
+              <dt>Mengapa tiap game dipisah ruangnya?</dt>
+              <dd>Agar tiap halaman hanya memuat model visi yang dipakai dan cepat dibuka.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-colophon" data-reveal style="--i: 0">
+          <a class="brand-link" href="./" aria-label="Beranda fingr">
+            <img src="./assets/fingr-logo-white.svg" alt="fingr" width="124" height="32" loading="lazy" />
+          </a>
+          <p class="creator-line">Created by Firdaus Satrio Utomo</p>
+          <p class="footer-note">
+            Studio eksperimen interaktif MediaPipe Tasks Vision, WebAssembly, dan Web Audio di peramban.
+          </p>
+        </div>
+
+        <nav class="footer-links" data-reveal style="--i: 1" aria-label="Daftar mesin permainan">
+          <a href="./hand-fx/">Hand FX Studio</a>
+          <a href="./finger-drum-pad/">Finger Drum Pad</a>
+          <a href="./blink-flappy/">Blink Flappy</a>
+          <a href="./pinch-canvas/">Pinch Canvas</a>
+          <a href="./hand-ninja/">Hand Blade</a>
+        </nav>
+
+        <div class="footer-meta" data-reveal style="--i: 2">
+          <p>Panah kiri atau kanan memilih mesin.</p>
+          <p>&copy; 2026 Firdaus Satrio Utomo</p>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./portal/studio.js"></script>
+  </body>
+</html>

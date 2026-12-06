@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Hand FX Studio: efek hati, hujan petir, dan laser disko berbasis gestur tangan karya Firdaus Satrio Utomo."
+    />
+    <title>Hand FX Studio oleh Firdaus Satrio Utomo</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <a class="back-link" href="../" aria-label="Kembali ke studio fingr">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Studio</span>
+          </a>
+          <div class="title-stack">
+            <h1>Hand FX Studio</h1>
+            <p class="subtitle">Karya Firdaus Satrio Utomo</p>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <span id="delegate-pill" class="readout" role="status">Standby</span>
+          <span id="fps-pill" class="readout mono">0 FPS</span>
+          <label class="control-select">
+            <span>Cahaya</span>
+            <select id="light-mode" name="light-mode">
+              <option value="auto">Auto</option>
+              <option value="boost">Terang</option>
+              <option value="night">Malam</option>
+              <option value="normal">Normal</option>
+            </select>
+          </label>
+          <button id="skeleton-btn" type="button" class="btn-ghost active">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="5" r="2" />
+              <circle cx="6" cy="12" r="2" />
+              <circle cx="18" cy="12" r="2" />
+              <circle cx="12" cy="19" r="2" />
+              <line x1="12" y1="7" x2="7.5" y2="10.5" />
+              <line x1="12" y1="7" x2="16.5" y2="10.5" />
+              <line x1="7.5" y1="13.5" x2="12" y2="17" />
+              <line x1="16.5" y1="13.5" x2="12" y2="17" />
+            </svg>
+            <span>Skeleton</span>
+          </button>
+          <button id="sfx-btn" type="button" class="btn-ghost active">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <span>Suara</span>
+          </button>
+          <button id="snap-btn" type="button" class="btn-ghost">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Simpan PNG</span>
+          </button>
+          <button id="camera-btn" type="button" class="btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <span class="btn-label">Nyalakan Kamera</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="stage-wrap">
+        <video id="webcam" class="stage-video" autoplay playsinline muted poster="../assets/favicon.svg"></video>
+        <canvas id="fx-canvas" class="stage-canvas" aria-label="Kanvas efek gestur tangan"></canvas>
+
+        <div class="bottom-dock">
+          <div id="banner" class="dock-status" role="status">
+            <strong>Preview Aktif:</strong> Pilih efek di bawah atau nyalakan kamera untuk gestur tangan.
+          </div>
+
+          <div class="dock-controls" role="group" aria-label="Pilihan efek">
+            <button type="button" class="mode-btn" data-mode="auto">Auto Gestur</button>
+            <button type="button" class="mode-btn" data-mode="hearts">Love</button>
+            <button type="button" class="mode-btn" data-mode="rain">Hujan Petir</button>
+            <button type="button" class="mode-btn active" data-mode="disco">Disko Laser</button>
+            <button id="power-btn" type="button" class="power-btn" aria-label="Lipatgandakan intensitas efek">2x</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
